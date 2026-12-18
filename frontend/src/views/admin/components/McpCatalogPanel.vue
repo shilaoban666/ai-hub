@@ -28,7 +28,7 @@
             <div class="connector-byline">
               <span class="connector-author" :title="textOrNone(card.author)">{{ textOrNone(card.author) }}</span>
               <span class="connector-separator" aria-hidden="true">·</span>
-              <span class="connector-type">{{ transportLabel(card.transport_type) }}</span>
+              <span class="connector-type" :title="transportTitle(card.transport_type)">{{ transportLabel(card.transport_type) }}</span>
             </div>
           </div>
         </div>
@@ -52,7 +52,16 @@
           <span v-else class="managed-note">系统默认</span>
         </div>
       </article>
-      <el-empty v-if="!loading && !error && !filteredCards.length" class="empty-state" :description="query ? '没有匹配的连接器' : '没有符合条件的连接器'" />
+      <ResourceEmptyState
+        v-if="!loading && !error && !filteredCards.length"
+        class="empty-state"
+        :icon="emptyState.action === 'clear' ? Search : Connection"
+        :title="emptyState.title"
+        :description="emptyState.description"
+      >
+        <el-button v-if="emptyState.action === 'clear'" @click="clearFilters">清除筛选</el-button>
+        <el-button v-else-if="emptyState.action === 'all'" @click="view = 'all'">查看全部连接器</el-button>
+      </ResourceEmptyState>
     </div>
     <div v-if="error" class="library-status" role="alert">
       <span>{{ error }}</span><el-button link type="primary" @click="$emit('refresh')">重试</el-button>
@@ -74,7 +83,7 @@
             <div class="connector-byline">
               <span class="connector-author" :title="textOrNone(selectedCard.author)">{{ textOrNone(selectedCard.author) }}</span>
               <span class="connector-separator" aria-hidden="true">·</span>
-              <span class="connector-type">{{ transportLabel(selectedCard.transport_type) }}</span>
+              <span class="connector-type" :title="transportTitle(selectedCard.transport_type)">{{ transportLabel(selectedCard.transport_type) }}</span>
             </div>
           </div>
         </div>
@@ -105,6 +114,7 @@
 import { computed, ref, watch } from 'vue'
 import { ArrowRight, Connection, Document, Key, Search, View } from '@element-plus/icons-vue'
 import ResourceCenterCreateButton from './ResourceCenterCreateButton.vue'
+import ResourceEmptyState from '@/components/ResourceEmptyState.vue'
 import { buildMcpCatalog, filterMcpCatalog } from '@/utils/mcp-catalog'
 import '@/assets/styles/workspace-search.css'
 
@@ -137,11 +147,26 @@ const sourceOptions = computed(() => [
 ])
 const cards = computed(() => buildMcpCatalog(props.sources, props.connections))
 const filteredCards = computed(() => filterMcpCatalog(cards.value, { view: view.value, source: source.value, query: query.value }))
+const emptyState = computed(() => {
+  if (String(query.value || '').trim() || source.value !== 'all') {
+    return { title: '没有找到匹配的连接器', description: '换个关键词，或者清除筛选后再看看。', action: 'clear' }
+  }
+  if (view.value === 'connected') {
+    return { title: '还没有连接任何连接器', description: '在「全部」里找到需要的业务系统并点「连接」，助手就能在对话中使用它。', action: 'all' }
+  }
+  return { title: '这里还没有连接器', description: '连接器让助手能查询和操作公司的业务系统，比如 ERP、工单或知识库。管理员公开的连接器会显示在这里，连接后助手就能在对话中使用。' }
+})
+const clearFilters = () => {
+  query.value = ''
+  source.value = 'all'
+}
 const visibleCards = computed(() => filteredCards.value.slice(0, visibleCount.value))
 const selectedCard = computed(() => cards.value.find(card => card.key === selectedKey.value))
 const busy = computed(() => props.connectingId !== null || props.actionId !== null)
 const textOrNone = value => String(value ?? '').trim() || '无'
-const transportLabel = value => ({ stdio: 'stdio', sse: 'SSE', streamable_http: 'Streamable HTTP', 'streamable-http': 'Streamable HTTP', http: 'HTTP', json: 'JSON' })[value] || textOrNone(value)
+// Plain words for the card; the protocol name stays in the tooltip for people who need it.
+const transportLabel = value => ({ stdio: '本地运行', sse: '远程服务', streamable_http: '远程服务', 'streamable-http': '远程服务', http: '远程服务', json: '自定义配置' })[value] || textOrNone(value)
+const transportTitle = value => ({ stdio: '在服务器本地启动的程序（stdio）', sse: '通过网络访问的服务（SSE）', streamable_http: '通过网络访问的服务（Streamable HTTP）', 'streamable-http': '通过网络访问的服务（Streamable HTTP）', http: '通过网络访问的服务（HTTP）', json: '以 JSON 配置定义的连接器' })[value] || ''
 const authModeLabel = value => ({ none: '不发送认证', manual: '手动请求头', current_user: '当前登录身份' })[value] || '手动请求头'
 const canDisconnect = card => props.systemMode || !card.connection.is_system
 const canConfigure = card => ['http', 'sse', 'streamable_http', 'streamable-http'].includes(card.transport_type) || (!props.systemMode && card.transport_type === 'stdio')

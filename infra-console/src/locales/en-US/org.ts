@@ -1,0 +1,20 @@
+export default {
+  org: {
+    tabs: { employees: 'Employees', families: 'Job families' },
+    depts: 'Departments', dept: 'Department', title: 'Title', family: 'Job family', hiredAt: 'Hired', lastActive: 'Last used', questions: 'Questions',
+    activeN: '{n} active', searchPh: 'Name / title / employee no.', allFamilies: 'All job families', noFamily: 'Unassigned', excludedOnly: 'Excluded only',
+    duty: 'Department duties', dutyHint: '(quoted when the bot answers what a department or leader is responsible for)', dutyPh: 'e.g. recruiting, payroll, employee relations and training', dutySaved: 'Saved; the bot uses it from the next answer',
+    aliases: 'Department aliases', aliasesTitle: 'Department aliases (what people say → directory name)', alias: 'People say', aliasTarget: 'Department',
+    aliasAdd: 'Add', aliasSaved: 'Saved; the bot uses it from the next answer', aliasAuto: 'Short names recognised automatically',
+    aliasBuiltin: 'Built-in', aliasHint: 'e.g. "Visual dept" → Visual Communication. Ambiguous short names make the bot ask instead of guessing.', aliasPh: 'e.g. Visual dept',
+    syncHint: 'Profiles come from the DingTalk directory and are reconciled daily', auto: 'auto', never: 'Never', excluded: 'Excluded', left: 'Left',
+    jobNo: 'Employee no.', memories: 'Memories', syncedAt: 'Synced', settings: 'Analytics settings',
+    familyHint: 'Assigned by title keywords by default; a manual choice wins', familyAuto: 'Automatic {name}',
+    exclude: 'Exclude from analytics (rankings and engagement); the assistant still works', excludeHint: 'For executives, contractors and test accounts',
+    usage: 'Last 30 days', usageExcluded: 'This person is excluded from analytics', bizQuestions: 'Business questions', effective: 'Resolved', toProfile: 'Open profile',
+    familyName: 'Name', keywords: 'Title keywords', coreTopics: 'Core topics', members: 'People', familyNew: 'New job family',
+    familiesHint: 'People whose title contains a keyword are assigned automatically; {n} are unassigned', familiesEmpty: 'No job families yet',
+    coreAuto: 'Automatic (top 8 topics of the family)', keywordsHint: 'e.g. warehouse, storekeeper', coreHint: 'Role knowledge coverage uses these topics; leave empty for automatic',
+    familyNameRequired: 'Please enter a name', familyDeleteConfirm: 'Delete job family “{name}”?', familyDeleted: 'Deleted; {n} people switched back to automatic',
+  },
+}

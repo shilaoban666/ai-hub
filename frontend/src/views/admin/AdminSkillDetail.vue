@@ -23,25 +23,6 @@
         <el-tag>版本：{{ skill.version }}</el-tag>
       </div>
       <div class="header-actions">
-        <el-button type="primary" :icon="UserFilled" @click="openCollaboratorDialog">
-          协作者
-        </el-button>
-        <el-button
-          type="primary"
-          :icon="Upload"
-          @click="handleImport"
-          :loading="importing"
-        >
-          导入技能
-        </el-button>
-        <el-button
-          type="primary"
-          :icon="Download"
-          @click="handleExport"
-          :loading="exporting"
-        >
-          导出技能
-        </el-button>
         <el-button
           type="primary"
           :icon="Upload"
@@ -51,36 +32,33 @@
           发布版本
         </el-button>
         <el-button
-          :type="skill.is_public ? 'success' : 'info'"
+          plain
           :icon="skill.is_public ? Hide : View"
           :loading="visibilitySaving"
           @click="handleToggleVisibility"
         >
           {{ skill.is_public ? '设为私有' : '设为公开' }}
         </el-button>
-        <!-- GitLab 同步按钮 -->
-        <el-dropdown v-if="isGitBound" @command="handleGitSyncCommand">
-          <el-button
-            :type="gitSyncStatusType === 'success' ? 'success' : 'warning'"
-            :icon="Connection"
-            :loading="gitSyncing"
-          >
-            <span>Git 同步</span>
+        <el-dropdown trigger="click" @command="handleMoreAction">
+          <el-button plain :loading="importing || exporting || gitSyncing">
+            <span>更多操作</span>
             <el-icon class="el-icon--right"><ArrowDown /></el-icon>
           </el-button>
           <template #dropdown>
             <el-dropdown-menu>
-              <el-dropdown-item command="push">推送到 {{ gitProviderName }}</el-dropdown-item>
-              <el-dropdown-item command="pull">从 {{ gitProviderName }} 拉取</el-dropdown-item>
-              <el-dropdown-item command="diff" divided>文件差异</el-dropdown-item>
-              <el-dropdown-item command="unbind" divided>解除绑定</el-dropdown-item>
+              <el-dropdown-item command="collaborators">协作者管理</el-dropdown-item>
+              <el-dropdown-item command="export">导出技能包</el-dropdown-item>
+              <el-dropdown-item command="import" divided>用压缩包覆盖文件…</el-dropdown-item>
+              <template v-if="isGitBound">
+                <el-dropdown-item command="git:push" divided>推送到 {{ gitProviderName }}</el-dropdown-item>
+                <el-dropdown-item command="git:pull">从 {{ gitProviderName }} 拉取</el-dropdown-item>
+                <el-dropdown-item command="git:diff">查看 Git 文件差异</el-dropdown-item>
+                <el-dropdown-item command="git:unbind">解除 Git 绑定</el-dropdown-item>
+              </template>
+              <el-dropdown-item v-else command="git:bind" divided>绑定 Git 仓库</el-dropdown-item>
             </el-dropdown-menu>
           </template>
         </el-dropdown>
-        <el-button v-else type="info" :icon="Connection" @click="handleGitBind">
-          绑定 Git 仓库
-        </el-button>
-
       </div>
     </div>
 
@@ -102,15 +80,15 @@
           <div class="info-content">
             <div class="info-item">
               <span class="info-label">描述：</span>
-              <span class="info-value">{{ skill.description || '未设置' }}</span>
+              <span class="info-value">{{ skill.description?.trim() || '无' }}</span>
             </div>
             <div class="info-item">
               <span class="info-label">版本：</span>
-              <span class="info-value">{{ skill.version }}</span>
+              <span class="info-value">{{ skill.version?.trim() || '无' }}</span>
             </div>
             <div class="info-item">
               <span class="info-label">作者：</span>
-              <span class="info-value">{{ skill.author || '未设置' }}</span>
+              <span class="info-value">{{ skill.author?.trim() || '无' }}</span>
             </div>
             <div class="info-item">
               <span class="info-label">业务模块：</span>
@@ -1720,13 +1698,21 @@ const handleExport = async () => {
   }
 }
 
+const handleMoreAction = command => {
+  if (command === 'collaborators') openCollaboratorDialog()
+  else if (command === 'export') handleExport()
+  else if (command === 'import') handleImport()
+  else if (command === 'git:bind') handleGitBind()
+  else if (command?.startsWith('git:')) handleGitSyncCommand(command.slice(4))
+}
+
 const handleImport = async () => {
   try {
     await ElMessageBox.confirm(
-      '导入将先清空原技能工作区，再写入安装包文件；技能名称、版本及其他相关信息保持不变。是否确认？',
-      '导入技能',
+      '此操作将先清空当前技能工作区内的全部现有文件，再用新上传的压缩包覆盖；技能名称与版本元信息保持不变。确定继续吗？',
+      '用压缩包覆盖现有文件',
       {
-        confirmButtonText: '确认',
+        confirmButtonText: '确认覆盖',
         cancelButtonText: '取消',
         type: 'warning',
       }

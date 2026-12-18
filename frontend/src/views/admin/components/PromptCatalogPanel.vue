@@ -47,8 +47,19 @@
       class="asset-table"
       :data="rows"
       row-key="id"
-      :empty-text="loading ? '加载中' : (installedOnly ? '没有符合条件的已安装提示词' : '没有符合条件的提示词')"
     >
+      <template #empty>
+        <ResourceEmptyState
+          v-if="!loading"
+          :icon="emptyState.action === 'clear' ? Search : ChatDotSquare"
+          :title="emptyState.title"
+          :description="emptyState.description"
+        >
+          <el-button v-if="emptyState.action === 'clear'" @click="clearFilters">清除筛选</el-button>
+          <el-button v-else-if="emptyState.action === 'all'" @click="selectView(false)">查看全部提示词</el-button>
+        </ResourceEmptyState>
+        <span v-else>加载中</span>
+      </template>
       <el-table-column label="名称" min-width="200">
         <template #default="{ row }">
           <span class="asset-name">
@@ -105,7 +116,8 @@
 
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { Search } from '@element-plus/icons-vue'
+import { ChatDotSquare, Search } from '@element-plus/icons-vue'
+import ResourceEmptyState from '@/components/ResourceEmptyState.vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { assetsApi } from '@/api/assets'
 import ResourceCenterCreateButton from './ResourceCenterCreateButton.vue'
@@ -190,6 +202,21 @@ const selectView = value => {
 }
 const selectSource = value => {
   source.value = value
+  return searchNow()
+}
+const emptyState = computed(() => {
+  if (String(query.value || '').trim() || source.value !== 'all') {
+    return { title: '没有找到匹配的提示词', description: '换个关键词，或者清除筛选后再看看。', action: 'clear' }
+  }
+  if (installedOnly.value) {
+    return { title: '还没有安装提示词', description: '在「全部」里挑选需要的提示词并点「安装」，之后在对话框里就能一键填入。', action: 'all' }
+  }
+  return { title: '这里还没有提示词', description: '提示词是写好的提问模板，安装后可以在对话框里一键填入，不用每次重新组织语言。管理员公开的提示词会显示在这里，你也可以新建一个。' }
+})
+const clearFilters = () => {
+  query.value = ''
+  clearTimeout(searchTimer) // the query watcher just scheduled a search; run one now instead
+  source.value = 'all'
   return searchNow()
 }
 watch(query, () => {

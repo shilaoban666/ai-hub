@@ -154,6 +154,14 @@ def _user_to_current_user(user: models.User) -> CurrentUser:
     return current
 
 
+def is_using_default_admin_password(user: models.User) -> bool:
+    default_username = (settings.default_admin_username or "admin").strip() or "admin"
+    default_password = settings.default_admin_password or "admin123"
+    if user.username != default_username:
+        return False
+    return verify_password(default_password, user.password_hash)
+
+
 def user_profile_dict(user: models.User) -> dict:
     return {
         "id": user.id,
@@ -165,6 +173,7 @@ def user_profile_dict(user: models.User) -> dict:
         "is_superuser": bool(user.is_superuser),
         "roles": list(user.roles or []),
         "permissions": list(user.permissions or []),
+        "must_change_password": is_using_default_admin_password(user),
     }
 
 
@@ -289,6 +298,57 @@ def refresh_token(body: RefreshRequest, db: Session = Depends(get_db)):
 @router.post("/logout")
 def logout():
     return {"ok": True}
+
+
+class ChangePasswordRequest(BaseModel):
+    old_password: str = Field(..., min_length=1, max_length=255)
+    new_password: str = Field(..., min_length=8, max_length=255)
+
+
+def _is_local_request(request: Request) -> bool:
+    client_host = (request.client.host if request.client else "").strip().lower()
+    forwarded = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip().lower()
+    host = forwarded or client_host
+    return host in {"127.0.0.1", "::1", "localhost", "testclient"}
+
+
+@router.get("/login-hints")
+def get_login_hints(request: Request, db: Session = Depends(get_db)):
+    """Only reveal default admin credentials on localhost while the initial password is unchanged (T06)."""
+    if not _is_local_request(request):
+        return {"show_default_admin_hint": False}
+    default_username = (settings.default_admin_username or "admin").strip() or "admin"
+    admin = db.query(models.User).filter(models.User.username == default_username).first()
+    if admin is None or not is_using_default_admin_password(admin):
+        return {"show_default_admin_hint": False}
+    return {
+        "show_default_admin_hint": True,
+        "default_username": default_username,
+        "default_password": settings.default_admin_password or "admin123",
+    }
+
+
+@router.post("/change-password")
+def change_password(
+    body: ChangePasswordRequest,
+    current_user: CurrentUser = Depends(get_current_active_user),
+    db: Session = Depends(get_db),
+):
+    user = db.query(models.User).filter(models.User.id == current_user.user_id).first()
+    if user is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="用户不存在")
+    if not verify_password(body.old_password, user.password_hash):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="当前密码不正确")
+    default_password = settings.default_admin_password or "admin123"
+    if body.new_password == body.old_password or (
+        user.username == ((settings.default_admin_username or "admin").strip() or "admin")
+        and body.new_password == default_password
+    ):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="新密码不能与初始密码或旧密码相同")
+    user.password_hash = hash_password(body.new_password)
+    db.commit()
+    db.refresh(user)
+    return {"ok": True, "user": user_profile_dict(user)}
 
 
 @router.get("/me")

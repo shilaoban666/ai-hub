@@ -1,0 +1,165 @@
+@import './tokens.less';
+@import './transitions.less';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-family);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--color-text-1);
+  background: var(--color-bg-page);
+  -webkit-font-smoothing: antialiased;
+  transition:
+    background-color 200ms var(--ease),
+    color 200ms var(--ease);
+}
+
+// 主题切换时颜色平滑过渡
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition:
+    background-color 200ms var(--ease),
+    border-color 200ms var(--ease),
+    color 200ms var(--ease),
+    fill 200ms var(--ease) !important;
+}
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+// ---- 通用布局工具类 ----
+.card {
+  background: var(--color-bg-card);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-6);
+}
+.card + .card {
+  margin-top: var(--space-4);
+}
+// 网格里的卡片由 gap 控制间距，不能再叠加上面的 margin，否则同一行第 2 张起会下沉 16px
+.grid > .card + .card {
+  margin-top: 0;
+}
+.card-title {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--color-text-1);
+  margin: 0 0 var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.card-title .extra {
+  font-size: var(--fs-sm);
+  font-weight: 400;
+}
+.grid {
+  display: grid;
+  gap: var(--space-4);
+}
+.grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.grid-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.grid-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+@media (max-width: 1200px) {
+  .grid-4,
+  .grid-5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.mt-16 {
+  margin-top: var(--space-4);
+}
+.text-2 {
+  color: var(--color-text-2);
+}
+.text-3 {
+  color: var(--color-text-3);
+}
+.mono {
+  font-family: var(--font-mono);
+}
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.flex {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+mark.hl {
+  background: rgba(255, 196, 0, 0.35);
+  color: inherit;
+  padding: 0 1px;
+  border-radius: 2px;
+}
+
+// ---- AntDV 细节贴近钉钉 ----
+.ant-btn:not(:disabled):active {
+  transform: scale(0.98);
+}
+.ant-btn {
+  transition:
+    all var(--dur-fast) ease-out,
+    transform var(--dur-fast) ease-out;
+}
+.ant-table-wrapper .ant-table-thead > tr > th {
+  font-weight: 500;
+  color: var(--color-text-2);
+}
+.ant-drawer .ant-drawer-body {
+  padding: var(--space-6);
+}
+
+.drawer-body {
+  height: 100%;
+}

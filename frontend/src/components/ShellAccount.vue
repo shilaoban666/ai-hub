@@ -32,10 +32,7 @@
           </div>
         </div>
         <button class="account-menu-item" type="button" @click="goTo('/admin/dashboard/personal/credit-usage')">
-          <el-icon><Coin /></el-icon><span>积分用量</span>
-        </button>
-        <button class="account-menu-item" type="button" @click="goTo('/admin/dashboard/personal/token-usage')">
-          <el-icon><TrendCharts /></el-icon><span>Token 用量（sub2api）</span>
+          <el-icon><TrendCharts /></el-icon><span>我的用量</span>
         </button>
         <button v-if="!inWorkspace" class="account-menu-item" type="button" @click="goTo('/workspace/chat')">
           <el-icon><Monitor /></el-icon><span>AI 工作台</span>
@@ -45,6 +42,12 @@
         </button>
       </div>
     </el-popover>
+  </div>
+  <div v-else class="account-row" :class="{ compact }">
+    <button class="account-trigger" type="button" aria-label="登录账号" @click="goTo('/login')">
+      <el-avatar :size="30">登</el-avatar>
+      <span class="account-copy"><strong>未登录</strong><small>点击登录账号</small></span>
+    </button>
   </div>
 </template>
 
@@ -113,7 +116,7 @@ const handleLogout = async () => {
   try {
     await authStore.logout()
   } catch {
-    ElMessage.warning({ message: 'AI Hub 本地登录已清除，但统一认证退出未完成，请稍后重试。', duration: 8000 })
+    ElMessage.warning({ message: '本地登录态已清除，请重新登录。', duration: 6000 })
     router.push('/login')
   }
 }

@@ -285,7 +285,7 @@ class UserWorkspace(Base):
         UniqueConstraint("user_id", "scope_agent_id", name="uq_user_workspaces_user_scope"),
     )
 
-    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    id = Column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     workspace_key = Column(String(32), nullable=False, unique=True, index=True)
     user_id = Column(Integer, nullable=False, index=True)
     agent_id = Column(Integer, ForeignKey("agents.id"), nullable=True, index=True)
@@ -320,7 +320,7 @@ class RuntimeCell(Base):
         UniqueConstraint("user_id", "scope_agent_id", name="uq_runtime_cells_user_scope"),
     )
 
-    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    id = Column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     workspace_id = Column(
         BigInteger, ForeignKey("user_workspaces.id"), nullable=False, unique=True, index=True
     )
@@ -382,7 +382,7 @@ class WorkspaceRunView(Base):
 
     __tablename__ = "workspace_run_views"
 
-    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    id = Column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     run_id = Column(String(32), ForeignKey("agent_runs.id"), nullable=False, unique=True, index=True)
     workspace_id = Column(BigInteger, ForeignKey("user_workspaces.id"), nullable=False, index=True)
     agent_id = Column(Integer, ForeignKey("agents.id"), nullable=False, index=True)
@@ -408,7 +408,7 @@ class SkillInstallation(Base):
         UniqueConstraint("user_id", "scope_agent_id", "skill_id", name="uq_skill_installations_user_scope_skill"),
     )
 
-    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    id = Column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     user_id = Column(Integer, nullable=False, index=True)
     scope_agent_id = Column(Integer, nullable=False, default=0, server_default="0", index=True)
     workspace_id = Column(BigInteger, ForeignKey("user_workspaces.id"), nullable=False, index=True)
@@ -431,7 +431,7 @@ class SystemSkillInstallation(Base):
         UniqueConstraint("skill_id", name="uq_system_skill_installations_skill"),
     )
 
-    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    id = Column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     skill_id = Column(Integer, ForeignKey("skills.id"), nullable=False, index=True)
     release_id = Column(Integer, ForeignKey("skill_releases.id"), nullable=False, index=True)
     previous_release_id = Column(Integer, ForeignKey("skill_releases.id"), nullable=True)
@@ -450,7 +450,7 @@ class ExpertSkillBinding(Base):
         UniqueConstraint("agent_id", "installation_id", name="uq_expert_skill_binding"),
     )
 
-    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    id = Column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     agent_id = Column(Integer, ForeignKey("agents.id"), nullable=False, index=True)
     installation_id = Column(
         BigInteger, ForeignKey("skill_installations.id"), nullable=False, index=True
@@ -466,7 +466,7 @@ class CredentialReference(Base):
         UniqueConstraint("user_id", "scope_agent_id", "name", name="uq_credential_references_user_scope_name"),
     )
 
-    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    id = Column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     user_id = Column(Integer, nullable=False, index=True)
     scope_agent_id = Column(Integer, nullable=False, default=0, server_default="0", index=True)
     name = Column(String(100), nullable=False)
@@ -484,7 +484,7 @@ class CredentialReference(Base):
 class McpDefinition(Base):
     __tablename__ = "mcp_definitions"
 
-    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    id = Column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     owner_user_id = Column(Integer, nullable=True, index=True)
     scope = Column(String(20), nullable=False, default="user", server_default="user", index=True)
     name = Column(String(100), nullable=False, index=True)
@@ -505,7 +505,7 @@ class McpRevision(Base):
         UniqueConstraint("definition_id", "version", name="uq_mcp_revision_definition_version"),
     )
 
-    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    id = Column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     definition_id = Column(BigInteger, ForeignKey("mcp_definitions.id"), nullable=False, index=True)
     version = Column(Integer, nullable=False)
     config_json = Column(Text().with_variant(LONGTEXT, "mysql"), nullable=False)
@@ -536,7 +536,7 @@ class McpConnection(Base):
         UniqueConstraint("user_id", "scope_agent_id", "name", name="uq_mcp_connections_user_scope_name"),
     )
 
-    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    id = Column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     user_id = Column(Integer, nullable=False, index=True)
     scope_agent_id = Column(Integer, nullable=False, default=0, server_default="0", index=True)
     workspace_id = Column(BigInteger, ForeignKey("user_workspaces.id"), nullable=False, index=True)
@@ -564,7 +564,7 @@ class ExpertMcpBinding(Base):
         UniqueConstraint("agent_id", "connection_id", name="uq_expert_mcp_binding"),
     )
 
-    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    id = Column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     agent_id = Column(Integer, ForeignKey("agents.id"), nullable=False, index=True)
     connection_id = Column(BigInteger, ForeignKey("mcp_connections.id"), nullable=False, index=True)
     status = Column(String(20), nullable=False, default="active", server_default="active")
@@ -576,7 +576,7 @@ class AssetSecurityEvent(Base):
 
     __tablename__ = "asset_security_events"
 
-    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    id = Column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     asset_type = Column(String(30), nullable=False, index=True)
     asset_id = Column(BigInteger, nullable=False, index=True)
     action = Column(String(30), nullable=False, index=True)
@@ -715,7 +715,7 @@ class RuntimeInstance(Base):
     """Long-lived runtime process or remote endpoint assigned to one agent."""
     __tablename__ = "runtime_instances"
 
-    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    id = Column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     agent_id = Column(Integer, ForeignKey("agents.id"), nullable=False, unique=True, index=True)
     user_id = Column(Integer, nullable=False, index=True)
     runtime_type = Column(String(30), nullable=False, default="claude_code", server_default="claude_code")
@@ -848,7 +848,7 @@ class AgentChannelBinding(Base):
         ),
     )
 
-    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    id = Column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     user_id = Column(Integer, nullable=False, index=True)
     agent_id = Column(Integer, ForeignKey("agents.id"), nullable=False)
     provider = Column(
@@ -954,7 +954,7 @@ class ChannelConversation(Base):
         ),
     )
 
-    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    id = Column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     binding_id = Column(
         BigInteger, ForeignKey("agent_channel_bindings.id"), nullable=False, index=True
     )
@@ -989,7 +989,7 @@ class ChannelMessage(Base):
         ),
     )
 
-    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    id = Column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     binding_id = Column(
         BigInteger, ForeignKey("agent_channel_bindings.id"), nullable=False, index=True
     )
@@ -1118,7 +1118,7 @@ class PlatformAgentSettings(Base):
 
     __tablename__ = "platform_agent_settings"
 
-    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    id = Column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     version = Column(Integer, nullable=False, unique=True)
     status = Column(String(20), nullable=False, default="draft", server_default="draft", index=True)
     assistant_name = Column(String(200), nullable=False, default="AI 助手")
@@ -1153,7 +1153,7 @@ class WorkbenchSettings(Base):
     """Default assistant identity, published independently of execution policy."""
     __tablename__ = "workbench_settings"
 
-    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    id = Column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     version = Column(Integer, nullable=False, unique=True)
     status = Column(String(20), nullable=False, default="draft", index=True)
     assistant_name = Column(String(200), nullable=False, default="AI 助手")
@@ -1191,7 +1191,7 @@ class PlatformGlobalSettings(Base):
 class CreditAccount(Base):
     __tablename__ = "credit_accounts"
 
-    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    id = Column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     user_id = Column(Integer, nullable=False, unique=True, index=True)
     available_balance = Column(Numeric(20, 2), nullable=False, default=0, server_default="0.00")
     reserved_balance = Column(Numeric(20, 2), nullable=False, default=0, server_default="0.00")
@@ -1212,7 +1212,7 @@ class CreditClaimRecord(Base):
         ),
     )
 
-    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    id = Column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     user_id = Column(Integer, nullable=False, index=True)
     claim_type = Column(String(20), nullable=False)
     claim_date = Column(Date, nullable=False, index=True)
@@ -1228,7 +1228,7 @@ class CreditLedger(Base):
         UniqueConstraint("business_key", name="uq_credit_ledger_business_key"),
     )
 
-    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    id = Column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     user_id = Column(Integer, nullable=False, index=True)
     entry_type = Column(String(30), nullable=False, index=True)
     amount = Column(Numeric(20, 2), nullable=False)
@@ -1248,7 +1248,7 @@ class ModelPricingVersion(Base):
         UniqueConstraint("model_id", "version", name="uq_model_pricing_model_version"),
     )
 
-    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    id = Column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     model_id = Column(Integer, ForeignKey("ai_models.id"), nullable=False, index=True)
     version = Column(Integer, nullable=False)
     input_rate = Column(BigInteger, nullable=False, default=0)
@@ -1267,7 +1267,7 @@ class ModelUsageEvent(Base):
         UniqueConstraint("provider_request_id", name="uq_model_usage_provider_request"),
     )
 
-    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    id = Column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     run_id = Column(String(32), nullable=False, index=True)
     provider_request_id = Column(String(200), nullable=False)
     model_id = Column(Integer, ForeignKey("ai_models.id"), nullable=False, index=True)
@@ -1282,7 +1282,7 @@ class ModelUsageEvent(Base):
 class ModelRunCredential(Base):
     __tablename__ = "model_run_credentials"
 
-    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    id = Column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     token_hash = Column(String(64), nullable=False, unique=True, index=True)
     run_id = Column(String(32), nullable=False, unique=True, index=True)
     user_id = Column(Integer, nullable=False, index=True)
@@ -1369,7 +1369,7 @@ class ChannelOutbox(Base):
         UniqueConstraint("run_id", "part_no", name="uq_channel_outbox_run_part"),
     )
 
-    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    id = Column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
     binding_id = Column(
         BigInteger, ForeignKey("agent_channel_bindings.id"), nullable=False, index=True
     )
@@ -1408,3 +1408,45 @@ class User(Base):
     permissions = Column(JSON, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class ModelGatewayTrace(Base):
+    """One row per request that crossed the model gateway: latency, TTFT, tokens, outcome."""
+
+    __tablename__ = "model_gateway_traces"
+    __table_args__ = (
+        Index("ix_gateway_traces_model_started", "model_id", "started_at"),
+        Index("ix_gateway_traces_status_started", "status", "started_at"),
+    )
+
+    id = Column(BigInteger().with_variant(Integer, "sqlite"), primary_key=True, autoincrement=True)
+    run_id = Column(String(32), nullable=True, index=True)
+    model_id = Column(Integer, nullable=True, index=True)
+    model_name = Column(String(100), nullable=True)
+    provider_request_id = Column(String(200), nullable=True)
+    stream = Column(Boolean, nullable=False, default=False, server_default="0")
+    # ok / error / rejected / cancelled
+    status = Column(String(20), nullable=False, default="ok", server_default="ok")
+    http_status = Column(Integer, nullable=True)
+    error_code = Column(String(100), nullable=True)
+    latency_ms = Column(Integer, nullable=False, default=0, server_default="0")
+    ttft_ms = Column(Integer, nullable=True)
+    input_tokens = Column(BigInteger, nullable=False, default=0, server_default="0")
+    output_tokens = Column(BigInteger, nullable=False, default=0, server_default="0")
+    cache_read_tokens = Column(BigInteger, nullable=False, default=0, server_default="0")
+    # live = real gateway traffic; synthetic = generated by seed_infra_traffic.py for demos
+    origin = Column(String(20), nullable=False, default="live", server_default="live", index=True)
+    started_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now(), index=True)
+
+
+class InfraModelPolicy(Base):
+    """Gateway-enforced traffic policy per model (pause switch and per-minute request cap)."""
+
+    __tablename__ = "infra_model_policies"
+
+    model_id = Column(Integer, ForeignKey("ai_models.id"), primary_key=True)
+    enabled = Column(Boolean, nullable=False, default=True, server_default="1")
+    rpm_limit = Column(Integer, nullable=False, default=0, server_default="0")
+    note = Column(String(200), nullable=True)
+    updated_by = Column(Integer, nullable=True)
+    updated_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now())

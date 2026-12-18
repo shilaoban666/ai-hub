@@ -14,6 +14,21 @@ export const useAuthStore = defineStore('auth', {
   }),
 
   actions: {
+    async getLoginHints() {
+      return aihubRequest.get('/auth/login-hints', { skipAuthRefresh: true })
+    },
+
+    async changePassword(oldPassword, newPassword) {
+      const data = await aihubRequest.post('/auth/change-password', {
+        old_password: oldPassword,
+        new_password: newPassword,
+      })
+      if (data?.user) {
+        this.user = data.user
+      }
+      return data
+    },
+
     async login(username, password) {
       const data = await aihubRequest.post(
         '/auth/login',

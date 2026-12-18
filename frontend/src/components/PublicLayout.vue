@@ -2,7 +2,7 @@
   <div class="public-layout">
     <header class="public-header">
       <div class="header-inner">
-        <router-link to="/home" class="header-logo" aria-label="AI Hub 首页">
+        <router-link to="/workspace/chat" class="header-logo" aria-label="AI Hub 工作台">
           <span class="logo-mark" aria-hidden="true"><span></span></span>
           <span class="brand-full">AI Hub</span>
           <span class="brand-short">AI Hub</span>
@@ -21,6 +21,9 @@
         </nav>
 
         <div class="header-actions">
+          <router-link v-if="authStore.user?.is_superuser === true" to="/admin/infra/overview" class="workspace-link infra-link">
+            AI Infra
+          </router-link>
           <router-link :to="workspaceLink" class="workspace-link">
             {{ workspaceLabel }}
           </router-link>
@@ -72,10 +75,10 @@ const authStore = useAuthStore()
 const mobileMenuOpen = ref(false)
 
 const navItems = [
-  { to: '/home', label: '首页' },
-  { to: '/skills', label: '技能中心' },
-  { to: '/mcps', label: 'MCP 服务' },
-  { to: '/prompt-templates', label: '提示词模板' },
+  { to: '/workspace/chat', label: '工作台' },
+  { to: '/skills', label: '技能' },
+  { to: '/mcps', label: '连接器' },
+  { to: '/prompt-templates', label: '提示词' },
 ]
 
 const isActive = (path) => route.path.startsWith(path)
@@ -253,6 +256,16 @@ watch(
 .workspace-link:hover {
   background: var(--brand-700);
   transform: translateY(-1px);
+}
+
+.workspace-link.infra-link {
+  color: var(--brand-700);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.workspace-link.infra-link:hover {
+  background: rgba(0, 0, 0, 0.04);
 }
 
 .menu-button {

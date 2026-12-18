@@ -95,44 +95,75 @@
                 :class="{ 'is-fresh': !msg._saved }"
                 :title="turnMetricsTitle(msg.metrics)"
               >
-              <template v-if="showCreditUsage && creditUnitLabel && Number.isFinite(msg.metrics?.chargedPoints)">
-                <span class="turn-metric">
-                  <span class="turn-metric-label">共消耗</span>
-                  <span class="turn-metric-value">{{ formatCreditPoints(msg.metrics.chargedPoints) }}</span>
-                  <span class="turn-metric-label">{{ creditUnitLabel }}</span>
+                <!-- The status line above already shows the duration; repeat it here only next to the full breakdown. -->
+                <span v-if="showDetailedMetrics && Number.isFinite(msg.metrics?.durationMs) && msg.metrics.durationMs > 0" class="turn-metric">
+                  <span class="turn-metric-label">耗时</span>
+                  <span class="turn-metric-value">{{ formatTurnDuration(msg.metrics.durationMs) }}</span>
                 </span>
-              </template>
-              <span
-                v-if="showCreditUsage && creditUnitLabel && Number.isFinite(msg.metrics?.chargedPoints)"
-                class="turn-metrics-separator"
-              >·</span>
-              <span class="turn-metric">
-                <span class="turn-metric-label">Token</span>
-                <span :class="{ 'turn-metric-value': hasTokenCount(msg.metrics?.totalTokens) }">
-                  {{ formatTurnTokenCount(msg.metrics?.totalTokens) }}
-                </span>
-              </span>
-              <template v-if="msg.metrics?.cacheTokens !== null && msg.metrics?.cacheTokens !== undefined">
-                <span class="turn-metrics-separator">·</span>
-                <span class="turn-metric turn-metric-detail">
-                  输入 <span class="turn-metric-value">{{ formatTokenCount(msg.metrics.totalInputTokens) }}</span>
-                  <span class="input-breakdown">
-                    (缓存 {{ formatTokenCount(msg.metrics.cacheTokens) }} / 非缓存 {{ formatTokenCount(msg.metrics.nonCacheInputTokens) }})
+                <template v-if="showDetailedMetrics">
+                  <span v-if="Number.isFinite(msg.metrics?.durationMs) && msg.metrics.durationMs > 0" class="turn-metrics-separator">·</span>
+                  <template v-if="showCreditUsage && creditUnitLabel && Number.isFinite(msg.metrics?.chargedPoints)">
+                    <span class="turn-metric">
+                      <span class="turn-metric-label">共消耗</span>
+                      <span class="turn-metric-value">{{ formatCreditPoints(msg.metrics.chargedPoints) }}</span>
+                      <span class="turn-metric-label">{{ creditUnitLabel }}</span>
+                    </span>
+                    <span class="turn-metrics-separator">·</span>
+                  </template>
+                  <span class="turn-metric">
+                    <span class="turn-metric-label">Token</span>
+                    <span :class="{ 'turn-metric-value': hasTokenCount(msg.metrics?.totalTokens) }">
+                      {{ formatTurnTokenCount(msg.metrics?.totalTokens) }}
+                    </span>
                   </span>
-                </span>
-                <span class="turn-metrics-separator">·</span>
-                <span class="turn-metric turn-metric-detail">
-                  输出 <span class="turn-metric-value">{{ formatTokenCount(msg.metrics.outputTokens) }}</span>
-                </span>
-                <span
-                  class="cache-status"
-                  :class="{ hit: msg.metrics.cacheHit, miss: msg.metrics.cacheHit === false }"
-                  :title="msg.metrics.cacheHit ? '本轮读取了缓存 Token' : '本轮未读取缓存 Token'"
-                >
-                  <span class="cache-status-indicator" aria-hidden="true"></span>
-                  <span>{{ msg.metrics.cacheHit ? '缓存命中' : '缓存未命中' }}</span>
-                </span>
-              </template>
+                  <template v-if="msg.metrics?.cacheTokens !== null && msg.metrics?.cacheTokens !== undefined">
+                    <span class="turn-metrics-separator">·</span>
+                    <span class="turn-metric turn-metric-detail">
+                      输入 <span class="turn-metric-value">{{ formatTokenCount(msg.metrics.totalInputTokens) }}</span>
+                      <span class="input-breakdown">
+                        (缓存 {{ formatTokenCount(msg.metrics.cacheTokens) }} / 非缓存 {{ formatTokenCount(msg.metrics.nonCacheInputTokens) }})
+                      </span>
+                    </span>
+                    <span class="turn-metrics-separator">·</span>
+                    <span class="turn-metric turn-metric-detail">
+                      输出 <span class="turn-metric-value">{{ formatTokenCount(msg.metrics.outputTokens) }}</span>
+                    </span>
+                    <span
+                      class="cache-status"
+                      :class="{ hit: msg.metrics.cacheHit, miss: msg.metrics.cacheHit === false }"
+                      :title="msg.metrics.cacheHit ? '本轮读取了缓存 Token' : '本轮未读取缓存 Token'"
+                    >
+                      <span class="cache-status-indicator" aria-hidden="true"></span>
+                      <span>{{ msg.metrics.cacheHit ? '缓存命中' : '缓存未命中' }}</span>
+                    </span>
+                  </template>
+                </template>
+                <el-popover v-else placement="top-start" trigger="click" :width="260">
+                  <template #reference>
+                    <button type="button" class="turn-detail-trigger">详情</button>
+                  </template>
+                  <div class="turn-detail-popover">
+                    <div v-if="showCreditUsage && creditUnitLabel && Number.isFinite(msg.metrics?.chargedPoints)" class="turn-detail-row">
+                      <span>本次消耗</span>
+                      <strong>{{ formatCreditPoints(msg.metrics.chargedPoints) }} {{ creditUnitLabel }}</strong>
+                    </div>
+                    <div class="turn-detail-row">
+                      <span>总 Token</span>
+                      <strong>{{ formatTurnTokenCount(msg.metrics?.totalTokens) }}</strong>
+                    </div>
+                    <div v-if="msg.metrics?.cacheTokens !== null && msg.metrics?.cacheTokens !== undefined" class="turn-detail-row">
+                      <span>输入（缓存 / 非缓存）</span>
+                      <strong>{{ formatTokenCount(msg.metrics.cacheTokens) }} / {{ formatTokenCount(msg.metrics.nonCacheInputTokens) }}</strong>
+                    </div>
+                    <div v-if="msg.metrics?.outputTokens != null" class="turn-detail-row">
+                      <span>输出 Token</span>
+                      <strong>{{ formatTokenCount(msg.metrics.outputTokens) }}</strong>
+                    </div>
+                    <div v-if="isSuperuser" class="turn-detail-toggle">
+                      <el-checkbox v-model="showDetailedMetrics" size="small">默认展开完整明细（管理员）</el-checkbox>
+                    </div>
+                  </div>
+                </el-popover>
               </div>
               <div v-if="!viewOnly || allowReplyCopy" class="msg-actions assistant-actions">
                 <el-tooltip content="复制回复" placement="bottom">
@@ -392,11 +423,11 @@
         v-model="inputText"
         class="input-row"
         :references="inlineChips"
-        :noun-names="nounHighlightEnabled ? nounNames : []"
+        :noun-names="nounNames"
         :noun-suggestions-disabled="referenceMenuVisible"
         :rows="isEmptyConversation || veryNarrowInputArea ? 3 : 4"
-        :placeholder="composerPlaceholder"
-        :disabled="historyLoading || streaming || !!runtimeNotice"
+        :placeholder="streaming ? '回复生成中，你可以先输入下一条问题…' : composerPlaceholder"
+        :disabled="historyLoading || !!runtimeNotice"
         @keydown.enter.exact="handleComposerEnter"
         @keydown="handleComposerKeydown"
         @blur="handleComposerBlur"
@@ -642,14 +673,14 @@
                 <el-dropdown-item command="acceptEdits">
                   <div class="permission-mode-option">
                     <el-icon><CircleCheck /></el-icon>
-                    <span><strong>默认权限</strong><small>自动接受工作区内的文件编辑</small></span>
+                    <span><strong>自动读写文件</strong><small>工作区内文件可直接读写，执行命令和外部连接器操作前会先问你</small></span>
                     <el-icon v-if="permissionMode === 'acceptEdits'" class="permission-option-check"><Check /></el-icon>
                   </div>
                 </el-dropdown-item>
                 <el-dropdown-item command="default">
                   <div class="permission-mode-option">
                     <el-icon><Lock /></el-icon>
-                    <span><strong>逐次确认</strong><small>文件修改、命令和 MCP 调用前请求确认</small></span>
+                    <span><strong>操作前都询问</strong><small>修改文件、执行命令和调用连接器前都会先弹窗由你确认</small></span>
                     <el-icon v-if="permissionMode === 'default'" class="permission-option-check"><Check /></el-icon>
                   </div>
                 </el-dropdown-item>
@@ -659,7 +690,7 @@
         </div>
         <div class="input-right">
           <TokenUsage
-            v-if="tokenHasReplies || tokenAvailable"
+            v-if="showDetailedMetrics && (tokenHasReplies || tokenAvailable)"
             :used="tokenUsed"
             :input-tokens="inputTokens"
             :output-tokens="outputTokens"
@@ -826,6 +857,7 @@ import ChatErrorDetails from './ChatErrorDetails.vue'
 import { getAgentRunErrorDetails } from '@/utils/agent-run-state'
 import { getChatArtifacts } from '@/utils/chat-artifacts'
 import UserMessageImage from './UserMessageImage.vue'
+import { useAuthStore } from '@/stores/auth'
 import InlineComposerInput from './InlineComposerInput.vue'
 import ChatHistorySkeleton from './ChatHistorySkeleton.vue'
 import ProcessBlockGroup from './ProcessBlockGroup.vue'
@@ -1203,8 +1235,28 @@ const selectedAgentModel = computed(() => visibleAgentModels.value.find(
 ))
 const modelGroups = computed(() => getModelGroupsForRuntime(props.agentModels, props.runtimeType))
 const selectedModelName = computed(() => selectedAgentModel.value?.name || '选择模型')
+const authStore = useAuthStore()
+const isSuperuser = computed(() => authStore.user?.is_superuser === true)
+const showDetailedMetrics = ref((() => {
+  try {
+    return localStorage.getItem('aihub_show_detailed_metrics') === 'true'
+  } catch {
+    return false
+  }
+})())
+watch(showDetailedMetrics, val => {
+  try {
+    localStorage.setItem('aihub_show_detailed_metrics', val ? 'true' : 'false')
+  } catch { /* ignore */ }
+})
+const formatTurnDuration = ms => {
+  const n = Number(ms || 0)
+  if (n < 1000) return `${Math.round(n)} ms`
+  return `${(n / 1000).toFixed(1)} s`
+}
+
 const permissionModeLabel = computed(() => (
-  props.permissionMode === 'default' ? '逐次确认' : '默认权限'
+  props.permissionMode === 'default' ? '操作前都询问' : '自动读写文件'
 ))
 const workspaceFileQuery = computed(() => referenceTrigger.value === '@' ? referenceQuery.value.trim().toLowerCase() : '')
 const filteredWorkspaceFiles = computed(() => {
@@ -2940,5 +2992,38 @@ defineExpose({
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
 }
 .has-preview .chip-close:hover { background: #303133; color: #fff; }
+.turn-detail-trigger {
+  border: 0;
+  background: transparent;
+  color: #6b7280;
+  font-size: inherit;
+  cursor: pointer;
+  padding: 0 4px;
+  border-radius: 4px;
+}
+.turn-detail-trigger:hover {
+  color: #2563eb;
+  background: rgba(37, 99, 235, 0.08);
+}
+.turn-detail-popover {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12px;
+}
+.turn-detail-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #4b5563;
+}
+.turn-detail-row strong {
+  color: #111827;
+  font-variant-numeric: tabular-nums;
+}
+.turn-detail-toggle {
+  padding-top: 8px;
+  border-top: 1px solid #f0f1f3;
+}
 .has-preview .chip-close:focus-visible { outline: 2px solid #409eff; outline-offset: 1px; }
 </style>

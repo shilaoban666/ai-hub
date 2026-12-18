@@ -42,6 +42,11 @@ import knowledge_routes
 import asset_routes
 import release_downloads
 import model_gateway
+import infra_routes
+import ux_telemetry
+from startup_checks import run_preflight_checks, log_preflight_summary
+from model_test_service import test_model_connection
+import sqlite_compat
 from asset_security import audit_asset, read_skill_manifest
 from skill_release_policy import published_release_filter, restore_scan_rejected_release
 from auth import get_current_user, get_current_active_user, CurrentUser, require_permission, ensure_default_admin, router as auth_router
@@ -73,7 +78,9 @@ def _beijing_filename_timestamp() -> str:
 
 
 models.Base.metadata.create_all(bind=engine)
+sqlite_compat.repair_sqlite_bigint_primary_keys(engine, models.Base.metadata)
 knowledge_routes.ensure_knowledge_schema(engine)
+ux_telemetry.ensure_ux_telemetry_schema(engine)
 
 app = FastAPI(title="AI Hub API", version="1.0.0")
 agent_open_calls.install_open_call_log_filter()
@@ -83,6 +90,11 @@ agent_open_calls.install_open_call_log_filter()
 async def start_snapshot_cleanup():
     with SessionLocal() as db:
         ensure_default_admin(db)
+        try:
+            report = await run_preflight_checks(db, check_docker=False, check_dns=False)
+            log_preflight_summary(report)
+        except Exception:
+            logger.exception("Startup preflight check failed")
     try:
         await check_stream_store()
     except StreamUnavailable as exc:
@@ -174,6 +186,8 @@ app.include_router(asset_routes.router)
 app.include_router(model_gateway.router)
 app.include_router(skill_metadata.router)
 app.include_router(skill_metadata.public_router)
+app.include_router(infra_routes.router)
+app.include_router(ux_telemetry.router)
 
 
 
@@ -1387,6 +1401,42 @@ def get_model(
     if model is None:
         raise HTTPException(status_code=404, detail="模型不存在")
     return _model_response_item(model)
+
+
+@app.post("/api/models/test")
+async def test_personal_model_connection(
+    body: dict,
+    db: Session = Depends(get_db),
+    current_user: CurrentUser = Depends(get_current_active_user),
+):
+    """Test connectivity for a personal model before saving (T04)."""
+    model_id = body.get("model_id")
+    api_key = str(body.get("api_key") or "").strip()
+    name = str(body.get("name") or "").strip()
+    api_proxy_url = str(body.get("api_proxy_url") or "").strip()
+    api_protocol = str(body.get("api_protocol") or "openai-completions").strip()
+    if model_id is not None:
+        existing = db.query(models.AIModel).filter(
+            models.AIModel.id == int(model_id),
+            models.AIModel.user_id == current_user.user_id,
+            models.AIModel.is_deleted == False,
+        ).first()
+        if existing is not None:
+            if not api_key:
+                api_key = existing.api_key
+            if not name:
+                name = existing.name
+            if not api_proxy_url:
+                api_proxy_url = existing.api_proxy_url or ""
+            if not api_protocol:
+                api_protocol = existing.api_protocol or "openai-completions"
+    return await test_model_connection(
+        name=name,
+        api_proxy_url=api_proxy_url,
+        api_protocol=api_protocol,
+        api_key=api_key,
+        enforce_gateway_ssrf=not current_user.is_superuser,
+    )
 
 
 @app.post("/api/models", response_model=schemas.ModelResponse)

@@ -9,6 +9,19 @@
     :page-context="pageContext"
     :initial-bootstrap="bootstrapData"
   />
+  <template v-else-if="!authStore.isAuthenticated">
+    <Teleport v-if="workspaceSidebar?.enabled.value" to="#workspace-history" defer>
+      <ChatSidebar class="chat-sidebar--integrated" integrated compact-history />
+    </Teleport>
+    <div class="bootstrap-loading" aria-label="AI 工作台">
+      <AgentWorkspaceHeader personal-chat>
+        <template #actions>
+          <el-button type="primary" size="small" @click="goLogin">登录</el-button>
+        </template>
+      </AgentWorkspaceHeader>
+      <ChatMain @send="goLogin" />
+    </div>
+  </template>
   <template v-else-if="loading">
     <Teleport v-if="workspaceSidebar?.enabled.value" to="#workspace-history" defer>
       <ChatSidebar class="chat-sidebar--integrated" integrated compact-history sessions-loading inert />
@@ -21,20 +34,23 @@
   </template>
   <div v-else class="bootstrap-page">
     <el-result
-      icon="warning"
-      title="AI 工作台暂不可用"
-      :sub-title="errorMessage"
+      :icon="authStore.user?.is_superuser ? 'warning' : 'info'"
+      :title="authStore.user?.is_superuser ? '工作台尚未完成初始化配置' : '工作台正在准备中'"
+      :sub-title="authStore.user?.is_superuser ? errorMessage : '管理员正在完成模型与默认助手配置，请稍后再试或联系系统管理员。'"
     >
       <template #extra>
-        <el-button :icon="Refresh" @click="bootstrap">重试</el-button>
-        <el-button
-          v-if="authStore.user?.is_superuser && errorSettings"
-          type="primary"
-          :icon="Setting"
-          @click="router.push(errorSettings.path)"
-        >
-          {{ errorSettings.label }}
-        </el-button>
+        <template v-if="authStore.user?.is_superuser">
+          <el-button type="primary" :icon="Setting" @click="router.push(errorSettings?.path || '/admin/setup')">
+            {{ errorSettings?.label || '打开开始使用清单' }}
+          </el-button>
+          <el-button v-if="errorSettings?.path && errorSettings.path !== '/admin/setup'" @click="router.push('/admin/setup')">
+            查看完整配置清单
+          </el-button>
+          <el-button :icon="Refresh" @click="bootstrap">重试</el-button>
+        </template>
+        <template v-else>
+          <el-button type="primary" :icon="Refresh" @click="bootstrap">刷新检查</el-button>
+        </template>
       </template>
     </el-result>
   </div>
@@ -115,9 +131,19 @@ const bootstrap = async () => {
   }
 }
 
+const goLogin = () => {
+  sessionStorage.setItem('auth_redirect', '/workspace/chat')
+  router.push('/login')
+}
+
 onMounted(() => {
   window.addEventListener('aihub:credit-account-updated', handleCreditAccountUpdated)
-  bootstrap()
+  if (authStore.isAuthenticated) {
+    bootstrap()
+  } else {
+    loading.value = false
+    emit('loading', false)
+  }
 })
 onBeforeUnmount(() => {
   disposed = true

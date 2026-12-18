@@ -6,7 +6,7 @@
 
 - **后端**: FastAPI + SQLAlchemy + MySQL (Python 3.8+)
 - **前端**: Vue 3 + Vite + Element Plus + Pinia + Vue Router
-- **认证**: OAuth2 PKCE（前端直连 iam-service）→ 网关统一鉴权 → 后端读网关注入头
+- **认证**: 本地 JWT（`users` 表 + PBKDF2-SHA256 + HS256），见下方「认证」
 - **外部数据源**: sub2api PostgreSQL（Token 用量看板）
 
 ## 项目结构
@@ -20,7 +20,7 @@ aihub/
 │   ├── models.py            # Skill, SkillRelease, McpService (SQLAlchemy)
 │   ├── schemas.py           # Pydantic 请求/响应模型
 │   ├── database.py          # 数据库连接 + Settings (pydantic-settings)
-│   ├── auth.py              # 网关注入头解析、CurrentUser（权限检查在网关侧，本地不执行）
+│   ├── auth.py              # 本地 JWT 登录 / 刷新、CurrentUser、默认管理员初始化
 │   ├── git_routes.py        # Git 同步路由 (/api/git/*)
 │   ├── git_client.py        # GitLab/GitHub API 客户端
 │   ├── dashboard_routes.py  # Token 用量看板路由 (/api/dashboard/*)
@@ -33,7 +33,7 @@ aihub/
 │       ├── covers/          # 封面图片
 │       └── images/          # Markdown 编辑器内嵌图片
 └── frontend/
-    ├── vite.config.js       # Vite 配置，dev 时代理 /auth /aihub/api /releases /uploads
+    ├── vite.config.js       # Vite 配置，dev 时代理 /api /releases /uploads 到 :15174
     └── src/
         ├── main.js           # 入口: Pinia + Router + Element Plus (中文)
         ├── config.js         # 从 import.meta.env 读取配置
@@ -43,14 +43,13 @@ aihub/
         │   ├── request.js    # Axios 实例 + 401 自动刷新令牌队列
         │   └── skills.js     # skillsApi (需认证) + publicSkillsApi + mcpApi + dashboardApi
         ├── stores/
-        │   ├── auth.js       # 认证状态、OAuth2 PKCE 登录/回调/登出
+        │   ├── auth.js       # 认证状态、密码登录、令牌刷新、登出
         │   └── app.js        # 侧边栏折叠状态
         ├── components/
         │   ├── AdminLayout.vue   # 管理后台布局（侧边栏 + 顶栏）
         │   └── PublicLayout.vue  # 公开页面布局
         ├── views/
         │   ├── Login.vue
-        │   ├── AuthCallback.vue
         │   ├── admin/         # 管理后台视图 (需认证)
         │   │   ├── AdminSkillList.vue / AdminSkillDetail.vue
         │   │   ├── McpList.vue / McpDetail.vue
@@ -62,34 +61,34 @@ aihub/
         │       ├── PublicSkillList.vue / PublicSkillDetail.vue
         │       └── PublicMcpList.vue / PublicMcpDetail.vue
         └── utils/
-            ├── cookies.js     # Cookie 读写工具
-            └── oauth2.js      # PKCE code_verifier 生成 + SHA-256
+            └── cookies.js     # Cookie 读写工具
 ```
 
 ## 关键约定
-
-### 网关路由
-
-所有请求通过网关按路径前缀分发：
-- `/aihub/*` → aihub 后端
-- `/iam/*` → iam-service（认证 + RBAC + 服务发现）
-
-aihub 后端不直接调用 iam-service API，也不持有或验证 JWT。网关完成 token 验证、入口身份头清洗和路由级权限检查，再注入可信的 `x-user-*` 头；后端只解析这些身份头并执行对象级归属校验（owner / superuser）。
 
 ### 环境配置
 
 根目录 `.env` 存放实际配置（gitignore），`.env.example` 为配置模板（git 跟踪）。后端 `database.py` 通过 `pydantic-settings` 的 `env_file = "../.env"` 加载，前端 `vite.config.js` 通过 `envDir` + `loadEnv` 从根目录加载。本地开发时复制 `.env.example` 为 `.env` 并修改对应值即可。
 
-### 认证流
+### 认证
 
-1. 前端 `/login` → 前端生成 PKCE code_verifier + code_challenge
-2. 浏览器跳转 iam-service `/authorize/`（直连 VITE_AUTH_BASE 授权页）
-3. 用户授权后回调到 `/oauth/callback?code=...`
-4. 前端直连 `POST /o/token/` 用 code + code_verifier 换取 token（PKCE，无需 client_secret）
-5. 后续请求带 `Authorization: Bearer <access_token>`
-6. 网关本地验证 JWT 签名/过期，从 Redis 读 `perm:{user_id}` 做路由级权限检查；通过后注入 `x-user-id`、`x-user-is-superuser`、`x-user-username`、`x-user-first-name`、`x-user-email` 到下游（不再注入 `x-user-permissions`，权限检查留在网关侧）
-7. 后端 `auth.py` 从 header 解析 `CurrentUser`（不含权限列表，`permissions` 恒为空）；对象级归属校验（owner、superuser）在各端点内完成
-8. 401 时前端 Axios 拦截器自动调用 `POST /o/token/` 刷新，并发请求排队等待
+本地 JWT，不依赖外部网关或 IAM：
+
+1. 前端 `/login` 调用 `POST /api/auth/login`（用户名 + 密码），后端校验 `users` 表（PBKDF2-SHA256），签发 HS256 access / refresh token
+2. 前端把 token 存在 localStorage，请求带 `Authorization: Bearer <access_token>`
+3. 401 时 Axios 拦截器调用 `POST /api/auth/refresh`，并发请求排队等待
+4. 后端 `auth.py` 的 `get_current_user` 解码 JWT 得到 `CurrentUser`（含 `is_superuser`）；对象级归属校验（owner / superuser）在各端点内完成
+5. 首次启动 `users` 表为空时，按 `.env` 的 `DEFAULT_ADMIN_USERNAME` / `DEFAULT_ADMIN_PASSWORD` 创建管理员
+
+### AI Infra 控制面
+
+- 菜单「AI Infra」，前端路由 `/admin/infra/{overview,gateway,traces,health}`（`views/admin/infra/`），仅超级管理员
+- 后端 `infra_routes.py` 提供 `/api/infra/*`，路由级依赖 `require_superuser`
+- 数据：模型网关每次请求写一行 `model_gateway_traces`（延迟、首字时间、Token、结果、`origin`），由 `gateway_telemetry.py` 的 `GatewayProbe` 记录；写失败只记日志，不影响调用与计费
+- 策略：`infra_model_policies`（`enabled`、`rpm_limit`），网关在转发上游前执行 `enforce_policy`；暂停返回 503 `MODEL_PAUSED`，超限返回 429 `MODEL_RATE_LIMITED`；策略缓存 5 秒，RPM 计数优先用 Redis
+- 演示数据：`backend/seed_infra_traffic.py` 写入 `origin=synthetic` 的行，`--clear` 清除；新增指标或页面时保持「真实 / 模拟」可区分
+- 图表用手写 SVG（参考 `components/LatencyChart.vue`），不引入图表库
+- 测试：`backend/test_infra_routes.py`（内存 SQLite）
 
 ### 技能文件存储
 
@@ -173,7 +172,6 @@ aihub 后端不直接调用 iam-service API，也不持有或验证 JWT。网关
 | 路径 | 组件 | 认证 |
 |---|---|---|
 | `/login` | Login | 否 |
-| `/oauth/callback` | AuthCallback | 否 |
 | `/skills` | PublicSkillList | 否 |
 | `/skills/:id` | PublicSkillDetail | 否 |
 | `/mcps` | PublicMcpList | 否 |
@@ -187,11 +185,14 @@ aihub 后端不直接调用 iam-service API，也不持有或验证 JWT。网关
 | `/admin/tokens` | PatManagement | 是 |
 | `/admin/dashboard/personal/token-usage` | PersonalTokenUsage | 是 |
 | `/admin/dashboard/summary/token-usage` | SummaryTokenUsage | superuser |
+| `/admin/infra/overview` 等 4 页 | views/admin/infra/* | superuser |
 
 ### 后端路由模块
 - `main.py` — `/api/skills`, `/api/mcps`, `/api/public/*`, 文件上传，静态挂载
 - `git_routes.py` — `/api/git/*`（test-connection, bind, unbind, push, pull, sync, diff, sync-status）
 - `dashboard_routes.py` — `/api/dashboard/*`（personal, summary）
+- `model_gateway.py` — `/api/model-gateway/v1/messages`（Run 凭证鉴权，遥测与策略见 `gateway_telemetry.py`）
+- `infra_routes.py` — `/api/infra/*`（overview, models, policy, traces, runs, health, guardrails）
 
 ## 启动开发环境
 
@@ -199,10 +200,13 @@ aihub 后端不直接调用 iam-service API，也不持有或验证 JWT。网关
 # 后端
 cd backend
 pip install -r requirements.txt
-uvicorn main:app --reload --host 0.0.0.0 --port 8000
+uvicorn main:app --reload --host 127.0.0.1 --port 15174
 
 # 前端
 cd frontend
 npm install
-npm run dev    # 启动在 :15173，代理 /iam/api /aihub/api /releases /uploads 到后端
+npm run dev    # 启动在 :15173，代理 /api /releases /uploads 到后端
+
+# Windows 一键启动（可加 -SeedInfraTraffic 写入演示流量）
+.\start-local.ps1
 ```

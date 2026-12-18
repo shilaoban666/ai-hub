@@ -5,6 +5,7 @@ import json
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel
 from sqlalchemy import and_, func, or_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, lazyload
@@ -38,6 +39,7 @@ from enterprise_schemas import (
 from enterprise_workspace import bind_agent_workspace, ensure_user_workspace, workspace_payload
 from model_compat import model_supports_runtime
 from model_gateway import validate_upstream_url
+from model_test_service import PROVIDER_PRESETS, test_model_connection
 from skill_release_policy import published_release_filter
 from skill_access import visible_skill_filter
 from runtime_environment import load_global_runtime_environment
@@ -324,6 +326,113 @@ def publish_agent_settings(data: AgentSettingsDraft | None = None, db: Session =
     return _publish_version(db, PlatformAgentSettings, draft, current_user)
 
 
+@router.delete("/api/admin/agent-settings/draft")
+def discard_agent_settings_draft(
+    db: Session = Depends(get_db),
+    current_user: CurrentUser = Depends(get_current_active_user),
+):
+    """Discard unpublished platform agent settings draft (T10)."""
+    _require_admin(current_user)
+    deleted = (
+        db.query(PlatformAgentSettings)
+        .filter(PlatformAgentSettings.status == "draft")
+        .delete()
+    )
+    if not deleted:
+        raise HTTPException(status_code=404, detail="没有可放弃的草稿")
+    db.commit()
+    return {"discarded": deleted}
+
+
+@router.get("/api/model-presets")
+def get_model_presets(_user: CurrentUser = Depends(get_current_active_user)):
+    """Return built-in provider presets for model configuration forms (T04)."""
+    return {"items": PROVIDER_PRESETS}
+
+
+class ModelConnectionTestRequest(BaseModel):
+    model_id: int | None = None
+    name: str = ""
+    provider: str = ""
+    api_proxy_url: str = ""
+    api_protocol: str = "anthropic-messages"
+    api_key: str = ""
+
+
+@router.post("/api/admin/platform-models/test")
+async def test_platform_model_connection(
+    body: ModelConnectionTestRequest,
+    db: Session = Depends(get_db),
+    current_user: CurrentUser = Depends(get_current_active_user),
+):
+    """Test connectivity for a platform model before saving (T04)."""
+    _require_admin(current_user)
+    api_key = (body.api_key or "").strip()
+    name = (body.name or "").strip()
+    api_proxy_url = (body.api_proxy_url or "").strip()
+    api_protocol = (body.api_protocol or "anthropic-messages").strip()
+
+    if body.model_id is not None:
+        existing = _platform_model_or_404(db, body.model_id)
+        if not api_key:
+            api_key = existing.api_key
+        if not name:
+            name = existing.name
+        if not api_proxy_url:
+            api_proxy_url = existing.api_proxy_url or ""
+        if not api_protocol:
+            api_protocol = existing.api_protocol or "anthropic-messages"
+
+    return await test_model_connection(
+        name=name,
+        api_proxy_url=api_proxy_url,
+        api_protocol=api_protocol,
+        api_key=api_key,
+        enforce_gateway_ssrf=True,
+    )
+
+
+@router.get("/api/admin/form-prerequisites")
+def get_admin_form_prerequisites(
+    db: Session = Depends(get_db),
+    current_user: CurrentUser = Depends(get_current_active_user),
+):
+    """Pre-flight prerequisites for admin forms so users are warned before submitting (T13)."""
+    _require_admin(current_user)
+    import sys
+
+    has_enc_key = bool((settings.agent_credential_encryption_key or "").strip())
+    mode = (settings.claude_code_sandbox_type or settings.agent_sandbox_type or "directory").strip().lower()
+    sandbox_incompatible = sys.platform.startswith("win") and mode == "native"
+    sandbox_message = (
+        "Windows 不支持 native 沙箱模式，请先在 .env 中改为 container 并启动 Docker Desktop"
+        if sandbox_incompatible
+        else ""
+    )
+    compatible_models = (
+        db.query(AIModel)
+        .filter(
+            AIModel.is_deleted == False,  # noqa: E712
+            AIModel.scope == "platform",
+            AIModel.is_enabled == True,  # noqa: E712
+            AIModel.api_protocol == "anthropic-messages",
+        )
+        .count()
+    )
+    return {
+        "credential_key_ready": has_enc_key,
+        "credential_key_message": (
+            ""
+            if has_enc_key
+            else "未配置凭证加密密钥（AGENT_CREDENTIAL_ENCRYPTION_KEY），暂时无法保存平台模型密钥。请先在 .env 中配置并重启后端。"
+        ),
+        "sandbox_mode": mode,
+        "sandbox_ready": not sandbox_incompatible,
+        "sandbox_message": sandbox_message,
+        "compatible_platform_models_count": compatible_models,
+    }
+
+
 @router.get("/api/admin/workbench-settings", response_model=WorkbenchSettingsState)
 def get_workbench_settings(db: Session = Depends(get_db), current_user: CurrentUser = Depends(get_current_active_user)):
     _require_admin(current_user)
@@ -403,6 +512,22 @@ def _workbench_changes(previous, current):
         if before != after and not (before_empty and after_empty):
             changes[field] = {"before": before, "after": after}
     return changes
+
+
+@router.delete("/api/admin/workbench-settings/draft")
+def discard_workbench_settings_draft(db: Session = Depends(get_db),
+                                     current_user: CurrentUser = Depends(get_current_active_user)):
+    """Drop the pending draft so the form can be edited again (e.g. a draft that cannot be published)."""
+    _require_admin(current_user)
+    seed_workbench_settings(db)
+    versions = _lock_workbench_settings(db)
+    draft = next((row for row in reversed(versions) if row.status == "draft"), None)
+    if draft is None:
+        raise HTTPException(status_code=404, detail="没有待发布的草稿")
+    version = draft.version
+    db.delete(draft)
+    db.commit()
+    return {"discarded_version": version}
 
 
 @router.get("/api/admin/workbench-settings/history")

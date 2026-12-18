@@ -5,7 +5,7 @@ AI 技能管理平台，支持 SKILL.md 文件的导入、编辑、版本发布�
 ## Tech Stack
 - **Backend**: FastAPI + SQLAlchemy + MySQL (Python 3.8+), entry at `backend/main.py`
 - **Frontend**: Vue 3 + Vite + Element Plus + Pinia + Vue Router, entry at `frontend/src/main.js`
-- **Auth**: OAuth2 PKCE（前端直连 iam-service）→ 网关注入 header → 后端读 `x-user-id` 等
+- **Auth**: local JWT (`users` table, `/api/auth/login` + `/api/auth/refresh`), see CLAUDE.md「认证」
 
 ## Key Conventions
 
@@ -16,20 +16,17 @@ AI 技能管理平台，支持 SKILL.md 文件的导入、编辑、版本发布�
 - “待处理”、“处理中”、“已处理”、“无需处理”等明确业务状态保留原有含义；输入框提示、加载状态和错误提示不属于字段空值。
 - 该规则默认应用于本项目后续开发，除非用户对具体场景另有明确要求。
 
-### Gateway routing
-All requests go through gateway, dispatched by path prefix:
-- `/aihub/*` → aihub backend
-- `/iam/*` → iam-service（认证 + RBAC + 服务发现）
+### Auth
+- Local JWT issued by `backend/auth.py` (`POST /api/auth/login`, `POST /api/auth/refresh`); frontend stores tokens in localStorage and refreshes on 401
+- `get_current_user` decodes the JWT into `CurrentUser`; owner / superuser checks happen inside each endpoint
+- All `/api/skills/*` and `/api/mcps/*` filtered by `current_user.user_id`; `/api/public/*` needs no auth and returns only `is_public=true`
 
-### Auth flow
-1. Frontend generates PKCE code_verifier + code_challenge, redirects browser to iam-service `/authorize/`
-2. After authorization, callback to `/oauth/callback?code=...`
-3. Frontend exchanges code for token via `POST /o/token/` (PKCE, no client_secret)
-4. Gateway validates JWT, injects `x-user-id`, `x-user-username`, `x-user-permissions` headers
-5. Backend `auth.py` reads headers → `CurrentUser` object (no JWT, no auth_mode switching)
-6. Frontend Axios interceptor auto-refreshes on 401 via `POST /o/token/`, queues concurrent requests
-7. All `/api/skills/*` and `/api/mcps/*` filtered by `current_user.user_id` — users own their data
-8. Public endpoints `/api/public/*` require no auth, return only `is_public=true` records
+### AI Infra control plane
+- Superuser-only pages `/admin/infra/*` (`frontend/src/views/admin/infra/`) backed by `/api/infra/*` (`backend/infra_routes.py`)
+- Every model-gateway request is recorded in `model_gateway_traces` by `backend/gateway_telemetry.py`; telemetry is best-effort and must never break a model call
+- Per-model policy (`infra_model_policies`: pause, RPM cap) is enforced by the gateway before forwarding upstream
+- Synthetic demo rows carry `origin=synthetic` (`backend/seed_infra_traffic.py`); keep real and synthetic data distinguishable
+- Tests: `backend/test_infra_routes.py`
 
 ### File storage
 - Skill files saved to `backend/skills/{skill_id}/` as real filesystem tree, NOT in DB `files` column
@@ -68,21 +65,21 @@ backend/main.py              # All /api/* routes (skills, mcps, public, uploads)
 backend/models.py            # Skill, SkillRelease, McpService
 backend/schemas.py           # Pydantic models (create, update, response, list)
 backend/database.py          # Settings + SQLAlchemy engine/session (no auth config)
-backend/auth.py              # CurrentUser, get_current_user (gateway headers only)
+backend/auth.py              # Local JWT login/refresh, CurrentUser, get_current_user
 backend/git_routes.py        # /api/git/* (bind, push, pull, diff)
 backend/dashboard_routes.py  # /api/dashboard/* (personal, summary)
 backend/skill_utils.py       # File tree save/load, SKILL.md parser
 frontend/src/router/index.js # All routes + auth guard (requiresAuth, requiresSuperuser)
-frontend/src/api/request.js  # Axios: aihubRequest (/aihub/api), iamRequest (/iam/api), authRequest (VITE_AUTH_BASE), 401 interceptor
-frontend/src/stores/auth.js  # Auth state, frontend PKCE login/callback/logout
+frontend/src/api/request.js  # Axios instance on /api with token refresh on 401 and service-recovery retries
+frontend/src/stores/auth.js  # Auth state, password login, token refresh, logout
 ```
 
 ## Dev Startup
 ```bash
 # Backend
 cd backend && pip install -r requirements.txt
-uvicorn main:app --reload --host 0.0.0.0 --port 8000
+uvicorn main:app --reload --host 127.0.0.1 --port 15174
 
 # Frontend
-cd frontend && npm install && npm run dev  # :15173, proxies /iam/api /aihub/api→:8000
+cd frontend && npm install && npm run dev  # :15173, proxies /api /releases /uploads → :15174
 ```

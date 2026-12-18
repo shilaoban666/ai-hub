@@ -3,10 +3,10 @@
     <div class="page-header">
       <h2>用户管理</h2>
       <div class="header-actions">
-        <el-select v-model="superuser" clearable placeholder="全部超级用户状态" aria-label="超级用户筛选"
+        <el-select v-model="superuser" clearable placeholder="全部角色" aria-label="按角色筛选"
           class="superuser-filter" @change="applyFilters">
-          <el-option label="超级用户：是" :value="true" />
-          <el-option label="超级用户：否" :value="false" />
+          <el-option label="管理员" :value="true" />
+          <el-option label="普通用户" :value="false" />
         </el-select>
         <el-input
           v-model="search"
@@ -16,8 +16,8 @@
           @keyup.enter="applyFilters"
           @clear="applyFilters"
         />
-        <el-button type="primary" :loading="loading" @click="applyFilters">搜索</el-button>
-        <el-button type="primary" plain @click="openCreateDialog">新建用户</el-button>
+        <el-button :loading="loading" @click="applyFilters">搜索</el-button>
+        <el-button type="primary" @click="openCreateDialog">新建用户</el-button>
       </div>
     </div>
 
@@ -30,17 +30,17 @@
       <el-table-column prop="email" label="邮箱" min-width="200" show-overflow-tooltip>
         <template #default="{ row }">{{ display(row.email) }}</template>
       </el-table-column>
-      <el-table-column label="超级用户" width="100" align="center">
+      <el-table-column label="角色" width="100" align="center">
         <template #default="{ row }">
-          <el-tag :type="row.is_superuser ? 'danger' : 'info'" size="small">
-            {{ row.is_superuser ? '是' : '否' }}
+          <el-tag :type="row.is_superuser ? 'primary' : 'info'" size="small">
+            {{ row.is_superuser ? '管理员' : '普通用户' }}
           </el-tag>
         </template>
       </el-table-column>
       <el-table-column label="状态" width="90" align="center">
         <template #default="{ row }">
           <el-tag :type="row.is_active ? 'success' : 'warning'" size="small">
-            {{ row.is_active ? '启用' : '禁用' }}
+            {{ row.is_active ? '可登录' : '已停用' }}
           </el-tag>
         </template>
       </el-table-column>
@@ -80,16 +80,22 @@
         <el-form-item label="邮箱">
           <el-input v-model="form.email" placeholder="可选" />
         </el-form-item>
-        <el-form-item label="超级用户">
-          <el-switch v-model="form.is_superuser" />
+        <el-form-item label="管理员">
+          <div class="switch-field">
+            <el-switch v-model="form.is_superuser" />
+            <span class="form-hint">可以配置模型和默认助手、管理用户、查看 AI Infra</span>
+          </div>
         </el-form-item>
-        <el-form-item label="启用状态">
-          <el-switch v-model="form.is_active" />
+        <el-form-item label="允许登录">
+          <div class="switch-field">
+            <el-switch v-model="form.is_active" />
+            <span class="form-hint">关闭后该账号无法登录，数据会保留</span>
+          </div>
         </el-form-item>
       </el-form>
       <template #footer>
         <el-button @click="showDialog = false">取消</el-button>
-        <el-button type="primary" :loading="saving" @click="saveUser">确定</el-button>
+        <el-button type="primary" :loading="saving" @click="saveUser">{{ editingUser ? '保存修改' : '创建用户' }}</el-button>
       </template>
     </el-dialog>
   </div>
@@ -217,7 +223,9 @@ onMounted(loadUsers)
 .page-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 20px; }
 .page-header h2 { margin: 0; font-size: 20px; flex-shrink: 0; }
 .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
-.superuser-filter { width: 170px; }
+.superuser-filter { width: 130px; }
+.switch-field { display: flex; align-items: center; gap: 10px; }
+.form-hint { color: #6b7079; font-size: 12px; line-height: 18px; }
 .username-filter { width: 220px; }
 .pagination-container { display: flex; justify-content: flex-end; margin-top: 20px; }
 </style>

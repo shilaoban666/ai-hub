@@ -1,7 +1,7 @@
 <template>
   <div class="skill-list">
     <div class="header">
-      <h2>技能管理</h2>
+      <h2>技能</h2>
       <div class="header-actions">
         <el-input
           v-model="searchKeyword"
@@ -18,9 +18,9 @@
           <el-icon><Plus /></el-icon>
           新建技能
         </el-button>
-        <el-button type="success" @click="handleImport">
+        <el-button @click="handleImport">
           <el-icon><Upload /></el-icon>
-          导入技能
+          导入技能包
         </el-button>
       </div>
     </div>
@@ -88,15 +88,15 @@
           </div>
           <div class="skill-info">
             <h3>{{ skill.name }}</h3>
-            <div class="skill-meta">
-              <span class="meta-item">版本：{{ skill.version?.trim() || '无版本' }}</span>
-              <span class="meta-item meta-center">作者：{{ skill.author || '无' }}</span>
+            <div v-if="skill.version?.trim() || skill.author?.trim()" class="skill-meta">
+              <span v-if="skill.version?.trim()" class="meta-item">v{{ skill.version.trim() }}</span>
+              <span v-if="skill.author?.trim()" class="meta-item meta-center">作者：{{ skill.author.trim() }}</span>
             </div>
-            <p class="description">描述：{{ skill.description || '无' }}</p>
-            <div class="skill-module">
+            <p class="description">{{ skill.description?.trim() || '无' }}</p>
+            <div v-if="skill.module?.trim()" class="skill-module">
               <span>业务模块：</span><SkillMetadataTags :model-value="skill.module" />
             </div>
-            <div class="skill-roles">
+            <div v-if="skill.roles?.trim()" class="skill-roles">
               <span>适用角色：</span><SkillMetadataTags :model-value="skill.roles" field="roles" />
             </div>
           </div>
@@ -131,7 +131,10 @@
       </el-col>
     </el-row>
 
-    <el-empty v-if="!loading && (!skills || skills.length === 0)" description="暂无数据" />
+    <el-empty v-if="!loading && (!skills || skills.length === 0)" description="还没有技能：导入一个 SKILL.md / 压缩包，或新建技能让智能体按团队 SOP 工作">
+      <el-button type="primary" @click="handleCreate">新建技能</el-button>
+      <el-button @click="handleImport">导入技能包</el-button>
+    </el-empty>
 
     <!-- 分页 -->
     <div class="pagination-container" v-if="!loading && skills && skills.length > 0">

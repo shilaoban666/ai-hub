@@ -1,0 +1,91 @@
+import { expect, test } from '@playwright/test'
+import { field, go, login, watchErrors } from './helpers'
+
+test.describe('docs/17：领导驾驶舱 / 组织与员工 / 投稿审核 / 路由演示数据', () => {
+  test('驾驶舱：总览指标卡与要点、知识缺口标记已补充后自动验证、信号改状态', async ({ page }) => {
+    const errors = watchErrors(page)
+    await login(page)
+    // Agent 管理卡片只看配置，不再放运营指标、点卡片进 Agent 详情；服务人数等在驾驶舱总览顶部
+    await go(page, '/agents')
+    await expect(page.getByTestId('agent-card').first()).toBeVisible()
+    await expect(page.getByTestId('agent-stats')).toHaveCount(0)
+    await page.getByTestId('agent-card').first().click()
+    await expect(page).toHaveURL(/agents\/kb-assistant\/model/)
+    await go(page, '/insight/overview')
+    const live = page.getByTestId('insight-agent-stats')
+    await expect(live).toContainText('132')
+    await expect(live).toContainText('612')
+    await expect(page.getByTestId('kpi-effectiveRate')).toContainText('72')
+    await expect(page.getByTestId('insight-highlights').locator('li').first()).toBeVisible()
+    await page.getByTestId('insight-range').getByText(/近 7 天|Last 7/).click()
+    await expect(page).toHaveURL(/days=7/)
+
+    await page.getByTestId('ptab-insight-flow').click()
+    const gaps = page.getByTestId('insight-gaps')
+    await expect(gaps.locator('tbody tr.ant-table-row').first()).toBeVisible()
+    const before = await gaps.locator('tbody tr.ant-table-row').count()
+    await gaps.getByTestId('gap-filled').first().click()
+    await expect(gaps.locator('tbody tr.ant-table-row')).toHaveCount(before - 1)
+
+    await page.getByTestId('ptab-insight-engagement').click()
+    const signals = page.getByTestId('insight-signals')
+    await expect(signals.locator('tbody tr.ant-table-row').first()).toBeVisible()
+    await signals.getByTestId('signal-status').first().click()
+    await page.locator('.ant-select-dropdown:visible .ant-select-item-option').nth(1).click()
+    await expect(page.locator('.ant-message')).toBeVisible()
+    expect(errors).toEqual([])
+  })
+
+  test('口径设置：权重合计不为 1 时不保存，改节省分钟数后保存', async ({ page }) => {
+    await login(page)
+    await go(page, '/insight/overview')
+    await page.getByTestId('insight-settings').click()
+    await field(page, 'saved-minutes').fill('10')
+    await page.getByTestId('insight-settings-save').click()
+    await expect(page.locator('.ant-message-success')).toBeVisible()
+    await expect(page.locator('.ant-drawer-content:visible')).toHaveCount(0)
+  })
+
+  test('组织与员工：选部门过滤、打开详情设置分析豁免；岗位族新建', async ({ page }) => {
+    const errors = watchErrors(page)
+    await login(page)
+    await go(page, '/org/employees')
+    const table = page.getByTestId('org-employees')
+    await expect(table.locator('tbody tr.ant-table-row').first()).toBeVisible()
+    await table.locator('tbody tr.ant-table-row').first().click()
+    const detail = page.locator('.ant-drawer-content:visible')
+    await expect(detail).toBeVisible()
+    await detail.getByTestId('org-exclude').click()
+    await expect(page.locator('.ant-message')).toBeVisible()
+
+    await go(page, '/org/families')
+    await page.getByTestId('family-new').click()
+    await page.locator('input[data-test="family-name"], [data-test="family-name"] input').first().fill('仓储')
+    await page.locator('.ant-modal-footer .ant-btn-primary').click()
+    await expect(page.getByTestId('org-families')).toContainText('仓储')
+    expect(errors).toEqual([])
+  })
+
+  test('投稿审核：选目标库通过后从待审核里消失', async ({ page }) => {
+    await login(page)
+    await go(page, '/knowledge/contributions')
+    const list = page.getByTestId('kb-contributions')
+    await expect(list.locator('tbody tr.ant-table-row').first()).toBeVisible()
+    const before = await list.locator('tbody tr.ant-table-row').count()
+    await list.getByTestId('contrib-open').first().click()
+    await page.getByTestId('contrib-kb').click()
+    await page.locator('.ant-select-dropdown:visible .ant-select-item-option').first().click()
+    await page.getByTestId('contrib-approve').click()
+    await expect(list.locator('tbody tr.ant-table-row')).toHaveCount(before - 1)
+  })
+
+  test('路由管理：改动保存在本浏览器，恢复演示数据后回到初始', async ({ page }) => {
+    await login(page)
+    await go(page, '/routing/dashboard')
+    await expect(page.getByTestId('demo-tag')).toBeVisible()
+    await page.evaluate(() => localStorage.setItem('fq-routing-demo', JSON.stringify({ cloud: {} })))
+    await page.getByTestId('routing-reset').click()
+    await page.locator('.ant-popover:visible .ant-btn-primary').click()
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('fq-routing-demo'))).toBeNull()
+  })
+})

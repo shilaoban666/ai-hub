@@ -118,7 +118,7 @@ const summaryText = computed(() => {
   if (props.summaryOverride !== null) return props.summaryOverride
   const parts = []
   if (thinkingCount.value) parts.push(`${thinkingCount.value} 段思考`)
-  if (toolCount.value) parts.push(`${toolCount.value} 次工具调用`)
+  if (toolCount.value) parts.push(`调用了 ${toolCount.value} 次工具`)
   return parts.join(' · ')
 })
 const totalDurationMs = computed(() => {

@@ -85,9 +85,9 @@
                   <div class="skill-update-popover__description">{{ skill.latest_release?.description?.trim() || '无' }}</div>
                 </el-popover>
               </span>
-              <span class="skill-stats" @click.stop.prevent>
-                <span title="下载次数" :aria-label="`下载次数：${formatCount(skill.download_count)}`"><el-icon><Download /></el-icon><strong>{{ formatCount(skill.download_count) }}</strong></span>
-                <span title="安装人数" :aria-label="`安装人数：${formatCount(skill.installed_user_count)}`"><el-icon><User /></el-icon><strong>{{ formatCount(skill.installed_user_count) }}</strong></span>
+              <span v-if="skill.download_count > 0 || skill.installed_user_count > 0" class="skill-stats" @click.stop.prevent>
+                <span v-if="skill.download_count > 0" title="下载次数" :aria-label="`下载次数：${formatCount(skill.download_count)}`"><el-icon><Download /></el-icon><strong>{{ formatCount(skill.download_count) }}</strong></span>
+                <span v-if="skill.installed_user_count > 0" title="安装人数" :aria-label="`安装人数：${formatCount(skill.installed_user_count)}`"><el-icon><User /></el-icon><strong>{{ formatCount(skill.installed_user_count) }}</strong></span>
               </span>
             </div>
           </div>
@@ -147,9 +147,10 @@
             @click="installSkill(skill)"
           >{{ systemMode ? '安装到默认助手' : '安装' }}</el-button>
           <template v-else-if="canManage(skill)">
+            <span class="installed-badge"><el-icon><CircleCheck /></el-icon>{{ systemMode ? '已装到默认助手' : '已安装' }}</span>
             <el-button
-              type="danger"
-              plain
+              text
+              class="uninstall-button"
               :loading="actionSkillId === skill.skill_id && actionType === 'uninstall'"
               :disabled="readOnly || actionSkillId === skill.skill_id && actionType !== 'uninstall'"
               @click="uninstallSkill(skill)"
@@ -194,7 +195,16 @@
         </div>
       </article>
 
-      <el-empty v-if="!loading && !loadError && catalog.length === 0" class="empty-state" description="没有符合条件的技能" />
+      <ResourceEmptyState
+        v-if="!loading && !loadError && catalog.length === 0"
+        class="empty-state"
+        :icon="emptyState.action === 'clear' ? Search : SkillIcon"
+        :title="emptyState.title"
+        :description="emptyState.description"
+      >
+        <el-button v-if="emptyState.action === 'clear'" @click="clearFilters">清除筛选</el-button>
+        <el-button v-else-if="emptyState.action === 'all'" @click="selectView('catalog')">查看全部技能</el-button>
+      </ResourceEmptyState>
     </div>
 
     <div ref="loadMoreTrigger" class="library-load-more" role="status" aria-live="polite" :aria-busy="loading || loadingMore">
@@ -331,9 +341,10 @@
               @click="installSkill(selectedSkill)"
             >{{ systemMode ? '安装到默认助手' : '安装' }}</el-button>
             <template v-else-if="canManage(selectedSkill)">
+              <span class="installed-badge"><el-icon><CircleCheck /></el-icon>{{ systemMode ? '已装到默认助手' : '已安装' }}</span>
               <el-button
-                type="danger"
-                plain
+                text
+                class="uninstall-button"
                 :loading="actionSkillId === selectedSkill.skill_id && actionType === 'uninstall'"
                 :disabled="readOnly || actionSkillId === selectedSkill.skill_id && actionType !== 'uninstall'"
                 @click="uninstallSkill(selectedSkill)"
@@ -439,12 +450,13 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import {
-  Bell, ChatDotRound, Document, Download, InfoFilled, Opportunity, Search, User,
+  Bell, ChatDotRound, CircleCheck, Document, Download, InfoFilled, Opportunity, Search, User,
 } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { assetsApi } from '@/api/assets'
 import SkillIcon from '@/components/icons/SkillIcon.vue'
 import ResourceCenterCreateButton from './ResourceCenterCreateButton.vue'
+import ResourceEmptyState from '@/components/ResourceEmptyState.vue'
 import SkillReleaseDownload from './SkillReleaseDownload.vue'
 import SkillReleaseFiles from './SkillReleaseFiles.vue'
 import '@/assets/styles/workspace-search.css'
@@ -628,6 +640,21 @@ const selectSource = value => {
   source.value = value
   searchCatalog()
 }
+const filtersActive = computed(() => Boolean(String(query.value || '').trim()) || source.value !== 'all')
+const emptyState = computed(() => {
+  if (filtersActive.value) {
+    return { title: '没有找到匹配的技能', description: '换个关键词，或者清除筛选后再看看。', action: 'clear' }
+  }
+  if (view.value === 'installed') {
+    return { title: '还没有安装技能', description: '在「全部」里挑选需要的技能并点「安装」，之后在对话框输入「/」就能调用。', action: 'all' }
+  }
+  return { title: '这里还没有技能', description: '技能是打包好的工作流程，比如订单排查、退税核验。装好后在对话框输入「/」就能调用。管理员公开的技能会显示在这里，你也可以新建一个。' }
+})
+const clearFilters = () => {
+  query.value = ''
+  source.value = 'all'
+  searchCatalog()
+}
 const selectView = value => {
   if (view.value === value) return
   view.value = value
@@ -717,7 +744,7 @@ const installSkill = async skill => {
     else if (agentMode.value && skill.user_installation) await assetsApi.bindSkill(skill.user_installation.id, agentId.value)
     else if (agentMode.value) await assetsApi.installSkill({ release_id: release.id, agent_id: agentId.value })
     else await assetsApi.installSkill({ release_id: release.id })
-    ElMessage.success(systemMode.value ? '技能已安装到默认助手' : '技能已安装')
+    ElMessage.success(systemMode.value ? '技能已安装到默认助手' : '技能已安装，在对话框输入「/」就能调用')
     await loadAll()
     return true
   } catch (error) {
@@ -882,6 +909,9 @@ defineExpose({ refresh: loadAll })
 .managed-note { color: var(--skill-card-muted); font-size: 14px; line-height: 32px; }
 .upgrade-current { margin-right: auto; color: #8993a1; font-size: 12px; }
 .empty-state { grid-column: 1 / -1; }
+.installed-badge { display: inline-flex; align-items: center; gap: 4px; color: #2f7d4f; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.uninstall-button { color: #6b7079; }
+.uninstall-button:hover, .uninstall-button:focus-visible { color: var(--el-color-danger); }
 .library-load-more { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; margin-top: 16px; color: #737d8b; font-size: 13px; }
 :deep(.skill-info-dialog .el-dialog__body) { padding-top: 4px; }
 :deep(.skill-files-dialog .el-dialog__body) { height: min(76vh, 760px); min-height: 0; padding-top: 4px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; }

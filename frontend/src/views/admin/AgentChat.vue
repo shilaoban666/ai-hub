@@ -85,7 +85,7 @@
             </span>
           </el-tooltip>
           <el-tooltip
-            :content="shareToken ? '已分享，点击查看分享设置' : '分享当前对话'"
+            :content="!currentSessionId ? '发送第一条消息后就可以分享这段对话' : (shareToken ? '已分享，点击查看分享设置' : '分享当前对话')"
             placement="bottom"
           >
             <span class="header-tool-wrap">
@@ -139,7 +139,7 @@
           <el-tooltip content="工作区文件" placement="bottom">
             <el-button :icon="workspaceOpen ? FolderOpened : Folder" circle text class="header-tool-button" :class="{ 'is-active': workspaceOpen }" aria-label="工作区文件" :aria-pressed="workspaceOpen" @click="workspaceOpen = !workspaceOpen" />
           </el-tooltip>
-          <el-tooltip :content="shareToken ? '已分享，点击查看分享设置' : '分享当前对话'" placement="bottom">
+          <el-tooltip :content="!currentSessionId ? '发送第一条消息后就可以分享这段对话' : (shareToken ? '已分享，点击查看分享设置' : '分享当前对话')" placement="bottom">
             <span class="header-tool-wrap">
               <el-button :icon="Share" circle text class="header-tool-button" :class="{ 'is-active': !!shareToken }" :loading="shareLoading || shareStatusLoading" :disabled="!currentSessionId || visibleStreaming || historyMessagesLoading" :aria-label="shareToken ? '查看分享设置' : '分享当前对话'" :aria-pressed="!!shareToken" @click="handleShareConversation" />
             </span>

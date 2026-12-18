@@ -7,7 +7,7 @@
         </span>
         <span class="brand-copy">
           <strong>AI Hub</strong>
-          <span>AI Hub</span>
+          <span>企业 AI 工作台</span>
         </span>
       </div>
     </header>
@@ -18,7 +18,7 @@
       </section>
     </main>
 
-    <footer class="identity-footer">统一身份认证</footer>
+    <footer class="identity-footer">AI Hub 企业 AI 工作台</footer>
   </div>
 </template>
 

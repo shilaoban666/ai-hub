@@ -1,7 +1,7 @@
 <template>
   <div class="template-list">
     <div class="header">
-      <h2>提示词管理</h2>
+      <h2>提示词</h2>
       <div class="header-actions">
         <el-input
           v-model="searchKeyword"
@@ -41,7 +41,7 @@
       </el-table-column>
       <el-table-column prop="description" label="描述" min-width="180" show-overflow-tooltip>
         <template #default="{ row }">
-          {{ row.description || '-' }}
+          {{ row.description?.trim() || '无' }}
         </template>
       </el-table-column>
       <el-table-column prop="author" label="作者" width="120">
@@ -70,7 +70,9 @@
       </el-table-column>
     </el-table>
 
-    <el-empty v-if="!loading && templates.length === 0" description="暂无数据" />
+    <el-empty v-if="!loading && templates.length === 0" description="还没有提示词：沉淀常用角色与回复规范，可在默认助手和智能体中一键复用">
+      <el-button type="primary" @click="handleCreate">新建提示词</el-button>
+    </el-empty>
 
     <div class="pagination-container" v-if="!loading && total > 0">
       <el-pagination

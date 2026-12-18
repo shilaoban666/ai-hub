@@ -19,16 +19,23 @@
           type="primary"
           :icon="Promotion"
           :loading="publishing"
-          :disabled="!canPublish || saving || publishing || iconUploading || mascotUploading"
+          :disabled="!canPublish || draftMissingModel || saving || publishing || discarding || iconUploading || mascotUploading"
           @click="publish"
         >
-          {{ draft ? '发布草稿' : '保存并发布' }}
+          发布
         </el-button>
         <el-button :icon="Clock" @click="openHistory">发布历史</el-button>
       </div>
     </div>
 
     <el-alert v-if="loadError && activeTab !== 'resources'" :title="loadError" type="error" :closable="false" show-icon />
+    <el-alert v-if="draft && activeTab !== 'resources'" type="warning" :closable="false" show-icon class="draft-alert"
+      :title="draftMissingModel ? `草稿 v${draft.version} 没有选择默认模型，无法发布` : `草稿 v${draft.version} 等待发布，发布或放弃前不能编辑`">
+      <div class="draft-alert-body">
+        <span>{{ draftMissingModel ? '先放弃这份草稿，再选择默认模型后保存并发布。' : '确认内容无误后点右上角「发布草稿」；要修改内容，请先放弃这份草稿。' }}</span>
+        <el-button size="small" :loading="discarding" :disabled="publishing || saving" @click="discardDraft">放弃草稿</el-button>
+      </div>
+    </el-alert>
     <el-tabs v-model="activeTab" class="settings-tabs">
       <el-tab-pane label="基本信息" name="assistant">
         <el-form :model="form" :disabled="editingLocked" label-width="120px" label-position="right" class="settings-form">
@@ -55,7 +62,9 @@
                   :value="model.id"
                 />
               </el-select>
-              <div v-if="!enabledModels.length && settingsLoaded" class="setting-hint">暂无可用的平台模型，请先在智能体设置中配置已启用且兼容的模型。</div>
+              <div v-if="!enabledModels.length && settingsLoaded" class="setting-hint">
+                暂无可用的平台模型，请先前往 <router-link to="/admin/models">模型管理</router-link> 添加已启用且协议兼容的平台模型并测试连接。
+              </div>
             </el-form-item>
           </el-card>
           <el-card class="settings-section" shadow="never">
@@ -70,8 +79,8 @@
             </el-form-item>
           </el-card>
           <el-form-item>
-            <el-button type="primary" :icon="DocumentChecked" :loading="saving" :disabled="editingLocked || iconUploading || mascotUploading" @click="saveDraft">
-              保存草稿
+            <el-button plain :icon="DocumentChecked" :loading="saving" :disabled="editingLocked || !form.default_model_id || iconUploading || mascotUploading" @click="saveDraft">
+              存为草稿
             </el-button>
           </el-form-item>
         </el-form>
@@ -169,6 +178,7 @@ const settingsLoaded = ref(false)
 const loadError = ref('')
 const saving = ref(false)
 const publishing = ref(false)
+const discarding = ref(false)
 const iconUploading = ref(false)
 const mascotUploading = ref(false)
 const draft = ref(null)
@@ -262,6 +272,28 @@ const signature = () => JSON.stringify(settingsPayload())
 const isDirty = computed(() => settingsLoaded.value && signature() !== savedPayloadSignature.value)
 const editingLocked = computed(() => !settingsLoaded.value || loading.value || saving.value || publishing.value || Boolean(draft.value))
 const canPublish = computed(() => settingsLoaded.value && !loading.value)
+const draftMissingModel = computed(() => Boolean(draft.value) && !draft.value.default_model_id)
+async function discardDraft() {
+  try {
+    await ElMessageBox.confirm(
+      `放弃后，草稿 v${draft.value.version} 的改动会被删除，表单恢复为${published.value ? '当前已发布的设置' : '默认值'}。`,
+      '放弃这份草稿？',
+      { confirmButtonText: '放弃草稿', cancelButtonText: '取消', type: 'warning' },
+    )
+  } catch {
+    return
+  }
+  discarding.value = true
+  try {
+    await enterpriseApi.discardWorkbenchDraft()
+    ElMessage.success('已放弃草稿，现在可以编辑了')
+    await load()
+  } catch (error) {
+    ElMessage.error(errorText(error))
+  } finally {
+    discarding.value = false
+  }
+}
 const formatTime = value => value ? new Date(value).toLocaleString('zh-CN') : '无'
 const errorText = error => {
   const detail = error.response?.data?.detail
@@ -294,6 +326,10 @@ const load = async () => {
 }
 const saveDraft = async () => {
   if (editingLocked.value || iconUploading.value || mascotUploading.value) return
+  if (!form.default_model_id) {
+    ElMessage.warning('请先选择默认模型，避免保存无法发布的草稿')
+    return
+  }
   saving.value = true
   try {
     const saved = await enterpriseApi.saveWorkbenchSettings(settingsPayload())
@@ -301,6 +337,15 @@ const saveDraft = async () => {
     ElMessage.success('草稿已保存')
   } catch (error) { ElMessage.error(errorText(error)) }
   finally { saving.value = false }
+}
+const publishDiffText = () => {
+  const base = published.value || {}
+  const changed = Object.entries(CHANGE_LABELS)
+    .filter(([k]) => k in form && String(base[k] ?? '') !== String(form[k] ?? ''))
+    .map(([, label]) => label)
+  return changed.length
+    ? `本次发布涉及以下变更：${changed.join('、')}。新用户将立即使用新版本，已有用户下次进入工作台时同步更新。`
+    : '新用户将使用这版默认助手，已有用户下次进入工作台时同步更新。'
 }
 const publish = async () => {
   if (!canPublish.value || saving.value || publishing.value || iconUploading.value || mascotUploading.value) return
@@ -316,7 +361,7 @@ const publish = async () => {
   }
   publishing.value = true
   try {
-    await ElMessageBox.confirm('新用户将使用这版默认助手，已有用户下次进入 AI 工作台时同步更新。', draft.value ? '发布待发布草稿' : '保存并发布默认助手设置', { type: 'warning' })
+    await ElMessageBox.confirm(publishDiffText(), '确认发布默认助手', { confirmButtonText: '发布', cancelButtonText: '取消', type: 'warning' })
   } catch {
     publishing.value = false
     return
@@ -332,6 +377,8 @@ onMounted(load)
 </script>
 
 <style scoped>
+.draft-alert { margin-bottom: 16px; }
+.draft-alert-body { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; }
 .system-prompt-editor { width: 100%; height: 560px; min-width: 0; }
 .system-prompt-preview { width: 100%; max-height: 560px; overflow: auto; }
 :global(.workbench-publication-dialog) { height: 90vh; display: flex; flex-direction: column; }
