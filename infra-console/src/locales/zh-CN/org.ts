@@ -1,0 +1,20 @@
+export default {
+  org: {
+    tabs: { employees: '员工', families: '岗位族' },
+    depts: '部门', dept: '部门', title: '职位', family: '岗位族', hiredAt: '入职日期', lastActive: '最近使用', questions: '提问数',
+    activeN: '活跃 {n}', searchPh: '姓名 / 职位 / 工号', allFamilies: '全部岗位族', noFamily: '未归入', excludedOnly: '只看分析豁免',
+    duty: '部门职责', dutyHint: '（机器人回答「这个部门管什么」「某领导负责什么」时引用）', dutyPh: '例如：招聘、薪酬、员工关系与培训', dutySaved: '部门职责已保存，机器人下一次回答即生效',
+    aliases: '部门别名', aliasesTitle: '部门别名（员工常说的简称 → 通讯录里的部门名）', alias: '员工的说法', aliasTarget: '对应部门',
+    aliasAdd: '添加一条', aliasSaved: '部门别名已保存，机器人下一次回答即生效', aliasAuto: '机器人自动认出的简称（不用填）',
+    aliasBuiltin: '内置叫法', aliasHint: '例如「视觉部」→ 视觉传达部。简称能对上多个部门时机器人会反问，不会乱猜。', aliasPh: '例如：视觉部',
+    syncHint: '档案来自钉钉通讯录，每天自动对账', auto: '自动', never: '从未使用', excluded: '分析豁免', left: '已离职',
+    jobNo: '工号', memories: '长期记忆', syncedAt: '最近同步', settings: '分析设置',
+    familyHint: '默认按职位关键词自动归入；手工指定后以指定为准', familyAuto: '按职位自动{name}',
+    exclude: '分析豁免（不进排名与投入度统计，仍可正常使用机器人）', excludeHint: '适用于高管、外包、测试账号',
+    usage: '近 30 天使用概况', usageExcluded: '该员工在分析豁免名单里', bizQuestions: '业务提问', effective: '有效解决', toProfile: '查看员工画像',
+    familyName: '岗位族名称', keywords: '职位关键词', coreTopics: '核心话题', members: '人数', familyNew: '新建岗位族',
+    familiesHint: '职位包含关键词的员工自动归入；还有 {n} 人未归入任何岗位族', familiesEmpty: '还没有岗位族，新建一个开始归并职位',
+    coreAuto: '自动（同岗位族常问话题前 8 个）', keywordsHint: '例如：仓储、仓管、库管', coreHint: '「岗位知识覆盖」按这些话题计算；留空自动取',
+    familyNameRequired: '请填写岗位族名称', familyDeleteConfirm: '确定删除岗位族「{name}」？', familyDeleted: '已删除，{n} 名员工改回自动归入',
+  },
+}

@@ -1,0 +1,16 @@
+import common from './common'
+import login from './login'
+import robot from './robot'
+import chat from './chat'
+import analysis from './analysis'
+import knowledge from './knowledge'
+import system from './system'
+import agents from './agents'
+import ops from './ops'
+import routing from './routing'
+import agentic from './agentic'
+import insight from './insight'
+import org from './org'
+import evalPage from './eval'
+
+export default { ...common, ...login, ...robot, ...chat, ...analysis, ...knowledge, ...system, ...agents, ...ops, ...routing, ...agentic, ...insight, ...org, ...evalPage }

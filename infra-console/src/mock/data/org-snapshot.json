@@ -1,0 +1,5246 @@
+{
+ "version": 1,
+ "generatedAt": "2026-10-20",
+ "company": "示例网络科技有限公司",
+ "depts": [
+  {
+   "id": "d0",
+   "name": "示例网络科技有限公司",
+   "parentId": null
+  },
+  {
+   "id": "d1",
+   "name": "IT技术",
+   "parentId": "d0"
+  },
+  {
+   "id": "d2",
+   "name": "业务管理",
+   "parentId": "d0"
+  },
+  {
+   "id": "d3",
+   "name": "人资财务",
+   "parentId": "d0"
+  },
+  {
+   "id": "d4",
+   "name": "仓储与生产",
+   "parentId": "d0"
+  },
+  {
+   "id": "d5",
+   "name": "佛山示例服装公司",
+   "parentId": "d0"
+  },
+  {
+   "id": "d6",
+   "name": "创新与项目",
+   "parentId": "d0"
+  },
+  {
+   "id": "d7",
+   "name": "合肥营运公司",
+   "parentId": "d0"
+  },
+  {
+   "id": "d8",
+   "name": "商品和物流供应链",
+   "parentId": "d0"
+  },
+  {
+   "id": "d9",
+   "name": "大件精品销售",
+   "parentId": "d0"
+  },
+  {
+   "id": "d10",
+   "name": "宁波进出口及营运公司",
+   "parentId": "d0"
+  },
+  {
+   "id": "d11",
+   "name": "小件精品销售",
+   "parentId": "d0"
+  },
+  {
+   "id": "d12",
+   "name": "广州营运公司",
+   "parentId": "d0"
+  },
+  {
+   "id": "d13",
+   "name": "服装供货销售",
+   "parentId": "d0"
+  },
+  {
+   "id": "d14",
+   "name": "本地化产业带驻点团队",
+   "parentId": "d0"
+  },
+  {
+   "id": "d15",
+   "name": "浦江进出口及营运公司",
+   "parentId": "d0"
+  },
+  {
+   "id": "d16",
+   "name": "深圳营运公司",
+   "parentId": "d0"
+  },
+  {
+   "id": "d17",
+   "name": "视觉传达",
+   "parentId": "d0"
+  },
+  {
+   "id": "d18",
+   "name": "软件开发部",
+   "parentId": "d1"
+  },
+  {
+   "id": "d19",
+   "name": "安全与合规部——田畑分管",
+   "parentId": "d2"
+  },
+  {
+   "id": "d20",
+   "name": "计划管控组(AMZ)—田畑分管",
+   "parentId": "d2"
+  },
+  {
+   "id": "d21",
+   "name": "人力资源一部—HF——田畑分管",
+   "parentId": "d3"
+  },
+  {
+   "id": "d22",
+   "name": "人力资源三部—NB&PJ——田畑分管",
+   "parentId": "d3"
+  },
+  {
+   "id": "d23",
+   "name": "人力资源二部—GZ——田畑分管",
+   "parentId": "d3"
+  },
+  {
+   "id": "d24",
+   "name": "人力资源四部—SZ——田畑分管",
+   "parentId": "d3"
+  },
+  {
+   "id": "d25",
+   "name": "办公室——刘卫平分管",
+   "parentId": "d3"
+  },
+  {
+   "id": "d26",
+   "name": "财务部——刘卫平分管",
+   "parentId": "d3"
+  },
+  {
+   "id": "d27",
+   "name": "仓储部——刘卫平分管",
+   "parentId": "d4"
+  },
+  {
+   "id": "d28",
+   "name": "服装供应链",
+   "parentId": "d5"
+  },
+  {
+   "id": "d29",
+   "name": "开发设计部——孙诗分管",
+   "parentId": "d6"
+  },
+  {
+   "id": "d30",
+   "name": "臻至项目部——田畑分管",
+   "parentId": "d6"
+  },
+  {
+   "id": "d31",
+   "name": "项目孵化创新部(AMZ&Walmart&TikTok&SHP&Etsy)—HF&PJ&NB&GZ",
+   "parentId": "d6"
+  },
+  {
+   "id": "d32",
+   "name": "人力资源一部",
+   "parentId": "d7"
+  },
+  {
+   "id": "d33",
+   "name": "大件精品供应链",
+   "parentId": "d7"
+  },
+  {
+   "id": "d34",
+   "name": "大健运营部(AMZ&Kaufland&TikTok&temu&ALI&SHEIN&Walmart&eBay&Wayfair)",
+   "parentId": "d7"
+  },
+  {
+   "id": "d35",
+   "name": "安全与合规部(AMZ&Walmart)",
+   "parentId": "d7"
+  },
+  {
+   "id": "d36",
+   "name": "开发设计部",
+   "parentId": "d7"
+  },
+  {
+   "id": "d37",
+   "name": "开发部(AMZ&Walmart)",
+   "parentId": "d7"
+  },
+  {
+   "id": "d38",
+   "name": "新兴市场部(SHP&MELI&TikTok&OZON)",
+   "parentId": "d7"
+  },
+  {
+   "id": "d39",
+   "name": "独立品线开发组",
+   "parentId": "d7"
+  },
+  {
+   "id": "d40",
+   "name": "视觉传达部",
+   "parentId": "d7"
+  },
+  {
+   "id": "d41",
+   "name": "计划管控组(AMZ)",
+   "parentId": "d7"
+  },
+  {
+   "id": "d42",
+   "name": "软件开发部",
+   "parentId": "d7"
+  },
+  {
+   "id": "d43",
+   "name": "轻小件供应链部",
+   "parentId": "d7"
+  },
+  {
+   "id": "d44",
+   "name": "运营部",
+   "parentId": "d7"
+  },
+  {
+   "id": "d45",
+   "name": "项目孵化创新部(AMZ&Walmart&TikTok&SHP&Etsy)",
+   "parentId": "d7"
+  },
+  {
+   "id": "d46",
+   "name": "大件精品供应链——刘卫平分管",
+   "parentId": "d8"
+  },
+  {
+   "id": "d47",
+   "name": "物流供应链组—PJ/NB",
+   "parentId": "d8"
+  },
+  {
+   "id": "d48",
+   "name": "轻小件供应链——薛俊芳分管",
+   "parentId": "d8"
+  },
+  {
+   "id": "d49",
+   "name": "大健产品部(AMZ&SHP)—NB&SZ&HF",
+   "parentId": "d9"
+  },
+  {
+   "id": "d50",
+   "name": "大健运营部(temu&AMZ&eBay&wayfair&Walmart&TikTok&SHEIN&Ali)",
+   "parentId": "d9"
+  },
+  {
+   "id": "d51",
+   "name": "人力资源三部",
+   "parentId": "d10"
+  },
+  {
+   "id": "d52",
+   "name": "大件精品供应链",
+   "parentId": "d10"
+  },
+  {
+   "id": "d53",
+   "name": "大健运营部(AMZ&wayfair&Walmart)",
+   "parentId": "d10"
+  },
+  {
+   "id": "d54",
+   "name": "安全与合规部(AMZ&Walmart)",
+   "parentId": "d10"
+  },
+  {
+   "id": "d55",
+   "name": "物流供应链组",
+   "parentId": "d10"
+  },
+  {
+   "id": "d56",
+   "name": "臻至项目部",
+   "parentId": "d10"
+  },
+  {
+   "id": "d57",
+   "name": "视觉传达部",
+   "parentId": "d10"
+  },
+  {
+   "id": "d58",
+   "name": "财务部",
+   "parentId": "d10"
+  },
+  {
+   "id": "d59",
+   "name": "轻小件供应链",
+   "parentId": "d10"
+  },
+  {
+   "id": "d60",
+   "name": "项目孵化创新部(AMZ&Walmart&TikTok&SHP&Etsy)",
+   "parentId": "d10"
+  },
+  {
+   "id": "d61",
+   "name": "开发部(AMZ&Walmart)——孙诗分管",
+   "parentId": "d11"
+  },
+  {
+   "id": "d62",
+   "name": "新兴市场部(SHP&MELI&TikTok&OZON)——田畑分管",
+   "parentId": "d11"
+  },
+  {
+   "id": "d63",
+   "name": "独立品线开发组(AMZ)——孙诗分管",
+   "parentId": "d11"
+  },
+  {
+   "id": "d64",
+   "name": "运营部——孙诗分管",
+   "parentId": "d11"
+  },
+  {
+   "id": "d65",
+   "name": "人力资源二部",
+   "parentId": "d12"
+  },
+  {
+   "id": "d66",
+   "name": "大健运营部(AMZ&eBay&wayfair&Walmart&TikTok&SHEIN)",
+   "parentId": "d12"
+  },
+  {
+   "id": "d67",
+   "name": "开发设计部",
+   "parentId": "d12"
+  },
+  {
+   "id": "d68",
+   "name": "开发部(AMZ)",
+   "parentId": "d12"
+  },
+  {
+   "id": "d69",
+   "name": "新兴市场部(TikTok&SHP&LZD&OZON&美客多）",
+   "parentId": "d12"
+  },
+  {
+   "id": "d70",
+   "name": "运营部",
+   "parentId": "d12"
+  },
+  {
+   "id": "d71",
+   "name": "项目孵化创新部(AMZ&Walmart)",
+   "parentId": "d12"
+  },
+  {
+   "id": "d72",
+   "name": "示例服装——薛俊芳分管",
+   "parentId": "d13"
+  },
+  {
+   "id": "d73",
+   "name": "东莞办公室",
+   "parentId": "d14"
+  },
+  {
+   "id": "d74",
+   "name": "义乌办公室",
+   "parentId": "d14"
+  },
+  {
+   "id": "d75",
+   "name": "沭阳办公室",
+   "parentId": "d14"
+  },
+  {
+   "id": "d76",
+   "name": "漳州办公室",
+   "parentId": "d14"
+  },
+  {
+   "id": "d77",
+   "name": "福州办公室",
+   "parentId": "d14"
+  },
+  {
+   "id": "d78",
+   "name": "越南平阳办公室",
+   "parentId": "d14"
+  },
+  {
+   "id": "d79",
+   "name": "仓储部",
+   "parentId": "d15"
+  },
+  {
+   "id": "d80",
+   "name": "办公室",
+   "parentId": "d15"
+  },
+  {
+   "id": "d81",
+   "name": "物流供应链组",
+   "parentId": "d15"
+  },
+  {
+   "id": "d82",
+   "name": "财务部",
+   "parentId": "d15"
+  },
+  {
+   "id": "d83",
+   "name": "轻小件供应链",
+   "parentId": "d15"
+  },
+  {
+   "id": "d84",
+   "name": "人力资源四部",
+   "parentId": "d16"
+  },
+  {
+   "id": "d85",
+   "name": "大件精品供应链",
+   "parentId": "d16"
+  },
+  {
+   "id": "d86",
+   "name": "大健运营部 （eBay&AMZ）",
+   "parentId": "d16"
+  },
+  {
+   "id": "d87",
+   "name": "开发设计部",
+   "parentId": "d16"
+  },
+  {
+   "id": "d88",
+   "name": "独立品线开发组(AMZ)",
+   "parentId": "d16"
+  },
+  {
+   "id": "d89",
+   "name": "运营部",
+   "parentId": "d16"
+  },
+  {
+   "id": "d90",
+   "name": "视觉传达部",
+   "parentId": "d17"
+  }
+ ],
+ "users": [
+  {
+   "id": "u1",
+   "name": "功能测试员",
+   "deptId": "d0",
+   "title": ""
+  },
+  {
+   "id": "u2",
+   "name": "田畑",
+   "deptId": "d2",
+   "title": "总经理"
+  },
+  {
+   "id": "u3",
+   "name": "吴张洁",
+   "deptId": "d18",
+   "title": "软件产品经理"
+  },
+  {
+   "id": "u4",
+   "name": "孙金亮",
+   "deptId": "d18",
+   "title": "软件产品经理"
+  },
+  {
+   "id": "u5",
+   "name": "宋增增",
+   "deptId": "d18",
+   "title": "基础架构工程师"
+  },
+  {
+   "id": "u6",
+   "name": "尚强强",
+   "deptId": "d18",
+   "title": "软件开发工程师"
+  },
+  {
+   "id": "u7",
+   "name": "左宇奇",
+   "deptId": "d18",
+   "title": "运维主管"
+  },
+  {
+   "id": "u8",
+   "name": "常杨",
+   "deptId": "d18",
+   "title": "软件开发主管"
+  },
+  {
+   "id": "u9",
+   "name": "张慧1",
+   "deptId": "d18",
+   "title": "软件产品经理"
+  },
+  {
+   "id": "u10",
+   "name": "张文洋",
+   "deptId": "d18",
+   "title": "软件开发工程师"
+  },
+  {
+   "id": "u11",
+   "name": "徐舟",
+   "deptId": "d18",
+   "title": "软件开发工程师"
+  },
+  {
+   "id": "u12",
+   "name": "李帅1",
+   "deptId": "d18",
+   "title": "软件开发工程师"
+  },
+  {
+   "id": "u13",
+   "name": "李志华",
+   "deptId": "d18",
+   "title": "基础架构工程师"
+  },
+  {
+   "id": "u14",
+   "name": "李想1",
+   "deptId": "d18",
+   "title": "软件开发工程师"
+  },
+  {
+   "id": "u15",
+   "name": "李海波",
+   "deptId": "d18",
+   "title": "软件开发工程师"
+  },
+  {
+   "id": "u16",
+   "name": "李萌萌",
+   "deptId": "d18",
+   "title": "软件产品经理"
+  },
+  {
+   "id": "u17",
+   "name": "杨驿",
+   "deptId": "d18",
+   "title": "软件开发工程师"
+  },
+  {
+   "id": "u18",
+   "name": "殷俊",
+   "deptId": "d18",
+   "title": "基础架构工程师"
+  },
+  {
+   "id": "u19",
+   "name": "汪承远",
+   "deptId": "d18",
+   "title": "软件产品经理"
+  },
+  {
+   "id": "u20",
+   "name": "潘朝阳",
+   "deptId": "d18",
+   "title": "软件开发工程师"
+  },
+  {
+   "id": "u21",
+   "name": "王新雨",
+   "deptId": "d18",
+   "title": "软件开发工程师"
+  },
+  {
+   "id": "u22",
+   "name": "石洪湖",
+   "deptId": "d18",
+   "title": "软件开发工程师"
+  },
+  {
+   "id": "u23",
+   "name": "翟瑞阳",
+   "deptId": "d18",
+   "title": "软件开发工程师"
+  },
+  {
+   "id": "u24",
+   "name": "花小冬",
+   "deptId": "d18",
+   "title": "网络运维专员"
+  },
+  {
+   "id": "u25",
+   "name": "郑宏峰",
+   "deptId": "d18",
+   "title": "软件产品经理"
+  },
+  {
+   "id": "u26",
+   "name": "陈天一",
+   "deptId": "d18",
+   "title": "基础架构工程师"
+  },
+  {
+   "id": "u27",
+   "name": "雷涛",
+   "deptId": "d18",
+   "title": "软件开发工程师"
+  },
+  {
+   "id": "u28",
+   "name": "骆红",
+   "deptId": "d18",
+   "title": "软件产品经理"
+  },
+  {
+   "id": "u29",
+   "name": "龙文祥",
+   "deptId": "d18",
+   "title": "软件产品经理"
+  },
+  {
+   "id": "u30",
+   "name": "任影影",
+   "deptId": "d19",
+   "title": "资源管理专员"
+  },
+  {
+   "id": "u31",
+   "name": "余娟",
+   "deptId": "d19",
+   "title": "资源管理专员"
+  },
+  {
+   "id": "u32",
+   "name": "储新",
+   "deptId": "d19",
+   "title": "合规专员"
+  },
+  {
+   "id": "u33",
+   "name": "华梦涵",
+   "deptId": "d19",
+   "title": "资源管理专员"
+  },
+  {
+   "id": "u34",
+   "name": "卞东冉",
+   "deptId": "d19",
+   "title": "合规专员"
+  },
+  {
+   "id": "u35",
+   "name": "吴曼曼",
+   "deptId": "d19",
+   "title": "资源管理专员"
+  },
+  {
+   "id": "u36",
+   "name": "周远匆",
+   "deptId": "d19",
+   "title": "合规专员"
+  },
+  {
+   "id": "u37",
+   "name": "姚晓庆",
+   "deptId": "d19",
+   "title": "合规专员"
+  },
+  {
+   "id": "u38",
+   "name": "孙梦婷",
+   "deptId": "d19",
+   "title": "资源管理组长"
+  },
+  {
+   "id": "u39",
+   "name": "徐娟1",
+   "deptId": "d19",
+   "title": "资源管理专员"
+  },
+  {
+   "id": "u40",
+   "name": "方明霞",
+   "deptId": "d19",
+   "title": "合规专员"
+  },
+  {
+   "id": "u41",
+   "name": "李倩",
+   "deptId": "d19",
+   "title": "资源管理专员"
+  },
+  {
+   "id": "u42",
+   "name": "李姗姗",
+   "deptId": "d19",
+   "title": "合规专员"
+  },
+  {
+   "id": "u43",
+   "name": "李文",
+   "deptId": "d19",
+   "title": "合规专员"
+  },
+  {
+   "id": "u44",
+   "name": "李飞",
+   "deptId": "d19",
+   "title": "资源管理专员"
+  },
+  {
+   "id": "u45",
+   "name": "杨丽丽",
+   "deptId": "d19",
+   "title": "合规专员"
+  },
+  {
+   "id": "u46",
+   "name": "梅露露",
+   "deptId": "d19",
+   "title": "合规专员"
+  },
+  {
+   "id": "u47",
+   "name": "汪丹",
+   "deptId": "d19",
+   "title": "资源管理专员"
+  },
+  {
+   "id": "u48",
+   "name": "潘菲",
+   "deptId": "d19",
+   "title": "合规专员"
+  },
+  {
+   "id": "u49",
+   "name": "王颍",
+   "deptId": "d19",
+   "title": "资源管理专员"
+  },
+  {
+   "id": "u50",
+   "name": "胡爽",
+   "deptId": "d19",
+   "title": "合规专员"
+  },
+  {
+   "id": "u51",
+   "name": "訾李黎",
+   "deptId": "d19",
+   "title": "合规专员"
+  },
+  {
+   "id": "u52",
+   "name": "许洪雨",
+   "deptId": "d19",
+   "title": "资源管理专员"
+  },
+  {
+   "id": "u53",
+   "name": "许璐",
+   "deptId": "d19",
+   "title": "合规专员"
+  },
+  {
+   "id": "u54",
+   "name": "陈瑶",
+   "deptId": "d19",
+   "title": "资源管理专员"
+  },
+  {
+   "id": "u55",
+   "name": "马胜楠",
+   "deptId": "d19",
+   "title": "资源管理专员"
+  },
+  {
+   "id": "u56",
+   "name": "魏雅萍",
+   "deptId": "d19",
+   "title": "合规专员"
+  },
+  {
+   "id": "u57",
+   "name": "黄婧",
+   "deptId": "d19",
+   "title": "合规专员"
+  },
+  {
+   "id": "u58",
+   "name": "周伟",
+   "deptId": "d20",
+   "title": "计划管控专员"
+  },
+  {
+   "id": "u59",
+   "name": "孙玉娇",
+   "deptId": "d20",
+   "title": "计划管控专员"
+  },
+  {
+   "id": "u60",
+   "name": "张丹",
+   "deptId": "d20",
+   "title": "计划管控专员"
+  },
+  {
+   "id": "u61",
+   "name": "张晓延",
+   "deptId": "d20",
+   "title": "计划管控专员"
+  },
+  {
+   "id": "u62",
+   "name": "彭维",
+   "deptId": "d20",
+   "title": "计划管控专员"
+  },
+  {
+   "id": "u63",
+   "name": "梁灿",
+   "deptId": "d20",
+   "title": "计划管控专员"
+  },
+  {
+   "id": "u64",
+   "name": "王嘉瑞",
+   "deptId": "d20",
+   "title": "计划管控专员"
+  },
+  {
+   "id": "u65",
+   "name": "王艳华",
+   "deptId": "d20",
+   "title": "计划管控专员"
+  },
+  {
+   "id": "u66",
+   "name": "石毓铎",
+   "deptId": "d20",
+   "title": "计划管控专员"
+  },
+  {
+   "id": "u67",
+   "name": "郭银莉",
+   "deptId": "d20",
+   "title": "计划管控专员"
+  },
+  {
+   "id": "u68",
+   "name": "陈彦君",
+   "deptId": "d20",
+   "title": "计划管控专员"
+  },
+  {
+   "id": "u69",
+   "name": "孙玲玲",
+   "deptId": "d21",
+   "title": "HRBP"
+  },
+  {
+   "id": "u70",
+   "name": "张倩倩",
+   "deptId": "d21",
+   "title": "人事专员"
+  },
+  {
+   "id": "u71",
+   "name": "王余峰",
+   "deptId": "d21",
+   "title": "HRBP"
+  },
+  {
+   "id": "u72",
+   "name": "耿慧",
+   "deptId": "d21",
+   "title": "人事专员"
+  },
+  {
+   "id": "u73",
+   "name": "彭思思",
+   "deptId": "d22",
+   "title": "人事专员"
+  },
+  {
+   "id": "u74",
+   "name": "李远丽",
+   "deptId": "d23",
+   "title": "人事专员"
+  },
+  {
+   "id": "u75",
+   "name": "王自强",
+   "deptId": "d23",
+   "title": "人事专员"
+  },
+  {
+   "id": "u76",
+   "name": "邝肖媚",
+   "deptId": "d23",
+   "title": "人事专员"
+  },
+  {
+   "id": "u77",
+   "name": "江元河",
+   "deptId": "d25",
+   "title": "食堂"
+  },
+  {
+   "id": "u78",
+   "name": "吴赛玲",
+   "deptId": "d26",
+   "title": "会计"
+  },
+  {
+   "id": "u79",
+   "name": "周素英",
+   "deptId": "d26",
+   "title": "会计助理"
+  },
+  {
+   "id": "u80",
+   "name": "姚往",
+   "deptId": "d26",
+   "title": "出纳"
+  },
+  {
+   "id": "u81",
+   "name": "张艳美",
+   "deptId": "d26",
+   "title": "财务主管"
+  },
+  {
+   "id": "u82",
+   "name": "杨怡",
+   "deptId": "d26",
+   "title": "会计"
+  },
+  {
+   "id": "u83",
+   "name": "毛佳妮",
+   "deptId": "d26",
+   "title": "会计"
+  },
+  {
+   "id": "u84",
+   "name": "王娟4",
+   "deptId": "d26",
+   "title": "会计"
+  },
+  {
+   "id": "u85",
+   "name": "王雨虹",
+   "deptId": "d26",
+   "title": "会计助理"
+  },
+  {
+   "id": "u86",
+   "name": "甄学江",
+   "deptId": "d26",
+   "title": "会计助理"
+  },
+  {
+   "id": "u87",
+   "name": "盛肖园",
+   "deptId": "d26",
+   "title": "财务助理"
+  },
+  {
+   "id": "u88",
+   "name": "贾雪莲",
+   "deptId": "d26",
+   "title": "会计助理"
+  },
+  {
+   "id": "u89",
+   "name": "黄凯莉",
+   "deptId": "d26",
+   "title": "会计助理"
+  },
+  {
+   "id": "u90",
+   "name": "于贤松",
+   "deptId": "d27",
+   "title": "验货包装"
+  },
+  {
+   "id": "u91",
+   "name": "何文生",
+   "deptId": "d27",
+   "title": "组合生产"
+  },
+  {
+   "id": "u92",
+   "name": "傅继远",
+   "deptId": "d27",
+   "title": "组合生产"
+  },
+  {
+   "id": "u93",
+   "name": "吕艳艳",
+   "deptId": "d27",
+   "title": "组合生产"
+  },
+  {
+   "id": "u94",
+   "name": "吴小平",
+   "deptId": "d27",
+   "title": "采购单异常处理员"
+  },
+  {
+   "id": "u95",
+   "name": "孙明山",
+   "deptId": "d27",
+   "title": "胶边"
+  },
+  {
+   "id": "u96",
+   "name": "宁秀军",
+   "deptId": "d27",
+   "title": "组合生产"
+  },
+  {
+   "id": "u97",
+   "name": "张丽彬",
+   "deptId": "d27",
+   "title": "组合生产"
+  },
+  {
+   "id": "u98",
+   "name": "张君君",
+   "deptId": "d27",
+   "title": "验货包装"
+  },
+  {
+   "id": "u99",
+   "name": "张宪法",
+   "deptId": "d27",
+   "title": "抽真空"
+  },
+  {
+   "id": "u100",
+   "name": "张序地",
+   "deptId": "d27",
+   "title": "组合工厂拣货"
+  },
+  {
+   "id": "u101",
+   "name": "张旭东",
+   "deptId": "d27",
+   "title": "组合生产"
+  },
+  {
+   "id": "u102",
+   "name": "张琴琴",
+   "deptId": "d27",
+   "title": "验货组组长"
+  },
+  {
+   "id": "u103",
+   "name": "张青青",
+   "deptId": "d27",
+   "title": "组合生产"
+  },
+  {
+   "id": "u104",
+   "name": "徐丽娟",
+   "deptId": "d27",
+   "title": "组合生产"
+  },
+  {
+   "id": "u105",
+   "name": "徐巍巍",
+   "deptId": "d27",
+   "title": "组合生产"
+  },
+  {
+   "id": "u106",
+   "name": "方春林",
+   "deptId": "d27",
+   "title": "拣货"
+  },
+  {
+   "id": "u107",
+   "name": "於斌",
+   "deptId": "d27",
+   "title": "验货包装"
+  },
+  {
+   "id": "u108",
+   "name": "朱圣苟",
+   "deptId": "d27",
+   "title": "组合生产"
+  },
+  {
+   "id": "u109",
+   "name": "李正买",
+   "deptId": "d27",
+   "title": "组合生产"
+  },
+  {
+   "id": "u110",
+   "name": "李金燕",
+   "deptId": "d27",
+   "title": "组合生产"
+  },
+  {
+   "id": "u111",
+   "name": "杨春燕",
+   "deptId": "d27",
+   "title": "组合生产"
+  },
+  {
+   "id": "u112",
+   "name": "楼军炎",
+   "deptId": "d27",
+   "title": "组合生产"
+  },
+  {
+   "id": "u113",
+   "name": "洪凯",
+   "deptId": "d27",
+   "title": "理货"
+  },
+  {
+   "id": "u114",
+   "name": "潘杰",
+   "deptId": "d27",
+   "title": "组合生产"
+  },
+  {
+   "id": "u115",
+   "name": "潘燏",
+   "deptId": "d27",
+   "title": "理货"
+  },
+  {
+   "id": "u116",
+   "name": "王飘飘",
+   "deptId": "d27",
+   "title": "主管"
+  },
+  {
+   "id": "u117",
+   "name": "程巧真",
+   "deptId": "d27",
+   "title": "组合生产"
+  },
+  {
+   "id": "u118",
+   "name": "罗赟",
+   "deptId": "d27",
+   "title": "验货包装"
+  },
+  {
+   "id": "u119",
+   "name": "罗银珍",
+   "deptId": "d27",
+   "title": "组合生产"
+  },
+  {
+   "id": "u120",
+   "name": "蒋月秋",
+   "deptId": "d27",
+   "title": "组合生产"
+  },
+  {
+   "id": "u121",
+   "name": "诸宗",
+   "deptId": "d27",
+   "title": "验货包装"
+  },
+  {
+   "id": "u122",
+   "name": "谢丹霞",
+   "deptId": "d27",
+   "title": "组合生产"
+  },
+  {
+   "id": "u123",
+   "name": "辛沙沙",
+   "deptId": "d27",
+   "title": "组合生产"
+  },
+  {
+   "id": "u124",
+   "name": "金海锋",
+   "deptId": "d27",
+   "title": "组合工厂拣货"
+  },
+  {
+   "id": "u125",
+   "name": "金皓天",
+   "deptId": "d27",
+   "title": "理货"
+  },
+  {
+   "id": "u126",
+   "name": "陆玖梅",
+   "deptId": "d27",
+   "title": "组合生产"
+  },
+  {
+   "id": "u127",
+   "name": "陈金平",
+   "deptId": "d27",
+   "title": "验货包装"
+  },
+  {
+   "id": "u128",
+   "name": "颜雄伟",
+   "deptId": "d27",
+   "title": "发货"
+  },
+  {
+   "id": "u129",
+   "name": "黄丹鸳",
+   "deptId": "d27",
+   "title": "组合生产"
+  },
+  {
+   "id": "u130",
+   "name": "黄燕",
+   "deptId": "d27",
+   "title": "组合生产"
+  },
+  {
+   "id": "u131",
+   "name": "黄超炎",
+   "deptId": "d27",
+   "title": "拣货"
+  },
+  {
+   "id": "u132",
+   "name": "黄镭",
+   "deptId": "d27",
+   "title": "组合工厂拣货"
+  },
+  {
+   "id": "u133",
+   "name": "黎兴翠",
+   "deptId": "d27",
+   "title": "组合生产"
+  },
+  {
+   "id": "u134",
+   "name": "刘涛1",
+   "deptId": "d28",
+   "title": "服装供应链-经理"
+  },
+  {
+   "id": "u135",
+   "name": "吴磊",
+   "deptId": "d28",
+   "title": "车板师"
+  },
+  {
+   "id": "u136",
+   "name": "吴节节",
+   "deptId": "d28",
+   "title": "车板师"
+  },
+  {
+   "id": "u137",
+   "name": "张贵发",
+   "deptId": "d28",
+   "title": "运营专员"
+  },
+  {
+   "id": "u138",
+   "name": "徐奉文",
+   "deptId": "d28",
+   "title": "跟单员"
+  },
+  {
+   "id": "u139",
+   "name": "李伟平",
+   "deptId": "d28",
+   "title": "车板师"
+  },
+  {
+   "id": "u140",
+   "name": "李智冬",
+   "deptId": "d28",
+   "title": "会计"
+  },
+  {
+   "id": "u141",
+   "name": "杨恩懿",
+   "deptId": "d28",
+   "title": "设计师"
+  },
+  {
+   "id": "u142",
+   "name": "杨碧燕",
+   "deptId": "d28",
+   "title": "纸样师"
+  },
+  {
+   "id": "u143",
+   "name": "潘云坤",
+   "deptId": "d28",
+   "title": "QC"
+  },
+  {
+   "id": "u144",
+   "name": "王余敏",
+   "deptId": "d28",
+   "title": "设计师"
+  },
+  {
+   "id": "u145",
+   "name": "肖丹",
+   "deptId": "d28",
+   "title": "车板师"
+  },
+  {
+   "id": "u146",
+   "name": "袁兴明",
+   "deptId": "d28",
+   "title": "仓库发货员"
+  },
+  {
+   "id": "u147",
+   "name": "袁日忠1",
+   "deptId": "d28",
+   "title": "仓库发货员"
+  },
+  {
+   "id": "u148",
+   "name": "陈敏",
+   "deptId": "d28",
+   "title": "运营组长"
+  },
+  {
+   "id": "u149",
+   "name": "陈红梅",
+   "deptId": "d28",
+   "title": "纸样师"
+  },
+  {
+   "id": "u150",
+   "name": "刘心怡",
+   "deptId": "d29",
+   "title": "开发设计专员"
+  },
+  {
+   "id": "u151",
+   "name": "易晶",
+   "deptId": "d29",
+   "title": "开发设计组长"
+  },
+  {
+   "id": "u152",
+   "name": "曾亿祺",
+   "deptId": "d29",
+   "title": "开发设计专员"
+  },
+  {
+   "id": "u153",
+   "name": "李志敏",
+   "deptId": "d29",
+   "title": "开发设计专员"
+  },
+  {
+   "id": "u154",
+   "name": "栾雅璇",
+   "deptId": "d29",
+   "title": "开发设计专员"
+  },
+  {
+   "id": "u155",
+   "name": "江芷晞",
+   "deptId": "d29",
+   "title": "开发设计专员"
+  },
+  {
+   "id": "u156",
+   "name": "潘玉滢",
+   "deptId": "d29",
+   "title": "开发设计专员"
+  },
+  {
+   "id": "u157",
+   "name": "王婷婷1",
+   "deptId": "d29",
+   "title": "开发设计专员"
+  },
+  {
+   "id": "u158",
+   "name": "王玉琳",
+   "deptId": "d29",
+   "title": "开发设计专员"
+  },
+  {
+   "id": "u159",
+   "name": "王超群",
+   "deptId": "d29",
+   "title": "开发设计专员"
+  },
+  {
+   "id": "u160",
+   "name": "陆峰",
+   "deptId": "d29",
+   "title": "开发设计专员"
+  },
+  {
+   "id": "u161",
+   "name": "高纯",
+   "deptId": "d29",
+   "title": "开发设计组长-见习"
+  },
+  {
+   "id": "u162",
+   "name": "胡云浦",
+   "deptId": "d30",
+   "title": "产品开发专员"
+  },
+  {
+   "id": "u163",
+   "name": "华梦",
+   "deptId": "d31",
+   "title": "项目经理"
+  },
+  {
+   "id": "u164",
+   "name": "吴昊昊",
+   "deptId": "d31",
+   "title": "项目经理"
+  },
+  {
+   "id": "u165",
+   "name": "左美玲",
+   "deptId": "d31",
+   "title": "项目经理"
+  },
+  {
+   "id": "u166",
+   "name": "庞文丽",
+   "deptId": "d31",
+   "title": "项目经理"
+  },
+  {
+   "id": "u167",
+   "name": "杨鑫玉",
+   "deptId": "d31",
+   "title": "项目经理"
+  },
+  {
+   "id": "u168",
+   "name": "武楠楠",
+   "deptId": "d31",
+   "title": "项目经理"
+  },
+  {
+   "id": "u169",
+   "name": "肖紫瑾",
+   "deptId": "d31",
+   "title": "项目经理"
+  },
+  {
+   "id": "u170",
+   "name": "许松洋",
+   "deptId": "d31",
+   "title": "产品企划"
+  },
+  {
+   "id": "u171",
+   "name": "陈凤英",
+   "deptId": "d31",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u172",
+   "name": "马帅帅",
+   "deptId": "d31",
+   "title": "项目经理"
+  },
+  {
+   "id": "u173",
+   "name": "黄晓彤",
+   "deptId": "d31",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u174",
+   "name": "龙晓燕",
+   "deptId": "d31",
+   "title": "广州区域负责人"
+  },
+  {
+   "id": "u175",
+   "name": "司曼芬",
+   "deptId": "d32",
+   "title": "HRBP"
+  },
+  {
+   "id": "u176",
+   "name": "李一轩",
+   "deptId": "d32",
+   "title": "HRBP"
+  },
+  {
+   "id": "u177",
+   "name": "蔡巧玉",
+   "deptId": "d32",
+   "title": "HRBP"
+  },
+  {
+   "id": "u178",
+   "name": "钱晓月",
+   "deptId": "d32",
+   "title": "HRBP"
+  },
+  {
+   "id": "u179",
+   "name": "陈园园",
+   "deptId": "d32",
+   "title": "HRBP经理"
+  },
+  {
+   "id": "u180",
+   "name": "胡晓杰",
+   "deptId": "d33",
+   "title": "监查工程师"
+  },
+  {
+   "id": "u181",
+   "name": "吴亚斌",
+   "deptId": "d34",
+   "title": "运营专员"
+  },
+  {
+   "id": "u182",
+   "name": "孙青青",
+   "deptId": "d34",
+   "title": "运营专员"
+  },
+  {
+   "id": "u183",
+   "name": "李芳",
+   "deptId": "d34",
+   "title": "客服专员"
+  },
+  {
+   "id": "u184",
+   "name": "李芳芳",
+   "deptId": "d34",
+   "title": "运营开发组长"
+  },
+  {
+   "id": "u185",
+   "name": "杨玲燕",
+   "deptId": "d34",
+   "title": "客服专员"
+  },
+  {
+   "id": "u186",
+   "name": "杨雪婷",
+   "deptId": "d34",
+   "title": "海外社媒运营"
+  },
+  {
+   "id": "u187",
+   "name": "何艳丽",
+   "deptId": "d35",
+   "title": "合规专员"
+  },
+  {
+   "id": "u188",
+   "name": "周吉",
+   "deptId": "d35",
+   "title": "合规专员"
+  },
+  {
+   "id": "u189",
+   "name": "朱方明",
+   "deptId": "d35",
+   "title": "合规专员"
+  },
+  {
+   "id": "u190",
+   "name": "赵慧洁",
+   "deptId": "d35",
+   "title": "合规专员"
+  },
+  {
+   "id": "u191",
+   "name": "韩雨杰",
+   "deptId": "d35",
+   "title": "合规组长"
+  },
+  {
+   "id": "u192",
+   "name": "代苏",
+   "deptId": "d37",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u193",
+   "name": "倪雪",
+   "deptId": "d37",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u194",
+   "name": "孙诗",
+   "deptId": "d37",
+   "title": "销售运营总监"
+  },
+  {
+   "id": "u195",
+   "name": "宋萍萍",
+   "deptId": "d37",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u196",
+   "name": "徐静",
+   "deptId": "d37",
+   "title": "产品调研开发副主管"
+  },
+  {
+   "id": "u197",
+   "name": "李一波",
+   "deptId": "d37",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u198",
+   "name": "李士鹏",
+   "deptId": "d37",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u199",
+   "name": "李桂香",
+   "deptId": "d37",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u200",
+   "name": "查莹莹",
+   "deptId": "d37",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u201",
+   "name": "王颖",
+   "deptId": "d37",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u202",
+   "name": "苏蕊",
+   "deptId": "d37",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u203",
+   "name": "葛冰雪",
+   "deptId": "d37",
+   "title": "产品调研开发主管"
+  },
+  {
+   "id": "u204",
+   "name": "邓梦雪",
+   "deptId": "d37",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u205",
+   "name": "陈于同",
+   "deptId": "d37",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u206",
+   "name": "陈彬",
+   "deptId": "d37",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u207",
+   "name": "韦红筹",
+   "deptId": "d37",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u208",
+   "name": "刘士环",
+   "deptId": "d38",
+   "title": "海外社媒运营"
+  },
+  {
+   "id": "u209",
+   "name": "吴倩",
+   "deptId": "d38",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u210",
+   "name": "夏晗晨",
+   "deptId": "d38",
+   "title": "运营专员"
+  },
+  {
+   "id": "u211",
+   "name": "王婷",
+   "deptId": "d38",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u212",
+   "name": "盛梦茹",
+   "deptId": "d38",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u213",
+   "name": "蒯晓旭",
+   "deptId": "d38",
+   "title": "运营专员"
+  },
+  {
+   "id": "u214",
+   "name": "赵叶美",
+   "deptId": "d38",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u215",
+   "name": "辛文欣",
+   "deptId": "d38",
+   "title": "运营专员"
+  },
+  {
+   "id": "u216",
+   "name": "余玲玲",
+   "deptId": "d39",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u217",
+   "name": "刘若彤",
+   "deptId": "d39",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u218",
+   "name": "叶利华",
+   "deptId": "d39",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u219",
+   "name": "吴露露",
+   "deptId": "d39",
+   "title": "项目经理"
+  },
+  {
+   "id": "u220",
+   "name": "周登苗",
+   "deptId": "d39",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u221",
+   "name": "张仪伟",
+   "deptId": "d39",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u222",
+   "name": "张婷婷2",
+   "deptId": "d39",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u223",
+   "name": "曹雨薇",
+   "deptId": "d39",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u224",
+   "name": "朱晓莉",
+   "deptId": "d39",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u225",
+   "name": "李士海",
+   "deptId": "d39",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u226",
+   "name": "李烨",
+   "deptId": "d39",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u227",
+   "name": "杨梅",
+   "deptId": "d39",
+   "title": "项目经理"
+  },
+  {
+   "id": "u228",
+   "name": "段路路",
+   "deptId": "d39",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u229",
+   "name": "汤小玉",
+   "deptId": "d39",
+   "title": "项目经理"
+  },
+  {
+   "id": "u230",
+   "name": "汤程",
+   "deptId": "d39",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u231",
+   "name": "汪建",
+   "deptId": "d39",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u232",
+   "name": "王杰1",
+   "deptId": "d39",
+   "title": "产品调研开发组长—见习"
+  },
+  {
+   "id": "u233",
+   "name": "邵年",
+   "deptId": "d39",
+   "title": "产品调研开发组长"
+  },
+  {
+   "id": "u234",
+   "name": "金琼",
+   "deptId": "d39",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u235",
+   "name": "陈亚莉",
+   "deptId": "d39",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u236",
+   "name": "高峰",
+   "deptId": "d39",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u237",
+   "name": "黄静",
+   "deptId": "d39",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u238",
+   "name": "夏媛媛",
+   "deptId": "d40",
+   "title": "AI视觉制作师"
+  },
+  {
+   "id": "u239",
+   "name": "张旭",
+   "deptId": "d40",
+   "title": "AI视觉制作师"
+  },
+  {
+   "id": "u240",
+   "name": "汪雯",
+   "deptId": "d40",
+   "title": "AI视觉制作师"
+  },
+  {
+   "id": "u241",
+   "name": "陈志伟1",
+   "deptId": "d40",
+   "title": "AI视觉制作师"
+  },
+  {
+   "id": "u242",
+   "name": "黄娟",
+   "deptId": "d40",
+   "title": "AI视觉制作师"
+  },
+  {
+   "id": "u243",
+   "name": "周丹丹",
+   "deptId": "d41",
+   "title": "计划管控组长"
+  },
+  {
+   "id": "u244",
+   "name": "庞亚雪",
+   "deptId": "d41",
+   "title": "商务订单专员"
+  },
+  {
+   "id": "u245",
+   "name": "严旭",
+   "deptId": "d42",
+   "title": "软件开发工程师"
+  },
+  {
+   "id": "u246",
+   "name": "佟鑫",
+   "deptId": "d42",
+   "title": "软件开发工程师"
+  },
+  {
+   "id": "u247",
+   "name": "倪恒",
+   "deptId": "d42",
+   "title": "软件开发工程师"
+  },
+  {
+   "id": "u248",
+   "name": "刘勇琦",
+   "deptId": "d42",
+   "title": "软件开发工程师"
+  },
+  {
+   "id": "u249",
+   "name": "刘银锋",
+   "deptId": "d42",
+   "title": "软件开发工程师"
+  },
+  {
+   "id": "u250",
+   "name": "吴金宝",
+   "deptId": "d42",
+   "title": "软件产品经理"
+  },
+  {
+   "id": "u251",
+   "name": "周祥应",
+   "deptId": "d42",
+   "title": "软件产品经理"
+  },
+  {
+   "id": "u252",
+   "name": "夏俊",
+   "deptId": "d42",
+   "title": "软件开发工程师"
+  },
+  {
+   "id": "u253",
+   "name": "晋子杰",
+   "deptId": "d42",
+   "title": "软件产品经理"
+  },
+  {
+   "id": "u254",
+   "name": "曹月月",
+   "deptId": "d42",
+   "title": "软件开发工程师"
+  },
+  {
+   "id": "u255",
+   "name": "李佳欢",
+   "deptId": "d42",
+   "title": "软件产品经理"
+  },
+  {
+   "id": "u256",
+   "name": "李小勇",
+   "deptId": "d42",
+   "title": "软件产品经理"
+  },
+  {
+   "id": "u257",
+   "name": "李明阳",
+   "deptId": "d42",
+   "title": "软件开发工程师"
+  },
+  {
+   "id": "u258",
+   "name": "王俊昌",
+   "deptId": "d42",
+   "title": "软件开发工程师"
+  },
+  {
+   "id": "u259",
+   "name": "王志平",
+   "deptId": "d42",
+   "title": "软件开发工程师"
+  },
+  {
+   "id": "u260",
+   "name": "王恒",
+   "deptId": "d42",
+   "title": "软件产品经理"
+  },
+  {
+   "id": "u261",
+   "name": "王航",
+   "deptId": "d42",
+   "title": "软件开发工程师"
+  },
+  {
+   "id": "u262",
+   "name": "葛跃",
+   "deptId": "d42",
+   "title": "软件产品经理"
+  },
+  {
+   "id": "u263",
+   "name": "蔡之其",
+   "deptId": "d42",
+   "title": "软件开发工程师"
+  },
+  {
+   "id": "u264",
+   "name": "袁永亮",
+   "deptId": "d42",
+   "title": "软件产品经理"
+  },
+  {
+   "id": "u265",
+   "name": "唐春阳",
+   "deptId": "d43",
+   "title": "全链路管控组长-见习"
+  },
+  {
+   "id": "u266",
+   "name": "孙俊俊",
+   "deptId": "d43",
+   "title": "全链路管控专员"
+  },
+  {
+   "id": "u267",
+   "name": "汪欣宇",
+   "deptId": "d43",
+   "title": "全链路管控专员"
+  },
+  {
+   "id": "u268",
+   "name": "王健婷",
+   "deptId": "d43",
+   "title": "全链路管控专员"
+  },
+  {
+   "id": "u269",
+   "name": "肖亚运",
+   "deptId": "d43",
+   "title": "供应链经理"
+  },
+  {
+   "id": "u270",
+   "name": "董丹丹",
+   "deptId": "d43",
+   "title": "全链路管控专员"
+  },
+  {
+   "id": "u271",
+   "name": "薛俊芳",
+   "deptId": "d43",
+   "title": "供应链总监兼浦江公司总经理"
+  },
+  {
+   "id": "u272",
+   "name": "虞发珍",
+   "deptId": "d43",
+   "title": "SQE"
+  },
+  {
+   "id": "u273",
+   "name": "许佳雪",
+   "deptId": "d43",
+   "title": "全链路管控专员"
+  },
+  {
+   "id": "u274",
+   "name": "丁绪雯",
+   "deptId": "d44",
+   "title": "广告专员"
+  },
+  {
+   "id": "u275",
+   "name": "何苗",
+   "deptId": "d44",
+   "title": "运营专员"
+  },
+  {
+   "id": "u276",
+   "name": "刘禹帆",
+   "deptId": "d44",
+   "title": "运营专员"
+  },
+  {
+   "id": "u277",
+   "name": "刘薇",
+   "deptId": "d44",
+   "title": "广告专员"
+  },
+  {
+   "id": "u278",
+   "name": "包子若",
+   "deptId": "d44",
+   "title": "运营专员"
+  },
+  {
+   "id": "u279",
+   "name": "叶丽莎",
+   "deptId": "d44",
+   "title": "运营专员"
+  },
+  {
+   "id": "u280",
+   "name": "吕飞翔",
+   "deptId": "d44",
+   "title": "广告专员"
+  },
+  {
+   "id": "u281",
+   "name": "吴雨彤",
+   "deptId": "d44",
+   "title": "广告专员"
+  },
+  {
+   "id": "u282",
+   "name": "周旭",
+   "deptId": "d44",
+   "title": "广告专员"
+  },
+  {
+   "id": "u283",
+   "name": "孟思彤",
+   "deptId": "d44",
+   "title": "运营专员"
+  },
+  {
+   "id": "u284",
+   "name": "宫青蓉",
+   "deptId": "d44",
+   "title": "运营专员"
+  },
+  {
+   "id": "u285",
+   "name": "崔海默",
+   "deptId": "d44",
+   "title": "运营专员"
+  },
+  {
+   "id": "u286",
+   "name": "张海军",
+   "deptId": "d44",
+   "title": "运营专员"
+  },
+  {
+   "id": "u287",
+   "name": "张玉鹏",
+   "deptId": "d44",
+   "title": "运营专员"
+  },
+  {
+   "id": "u288",
+   "name": "徐美娜",
+   "deptId": "d44",
+   "title": "运营小组负责人"
+  },
+  {
+   "id": "u289",
+   "name": "朱文慧",
+   "deptId": "d44",
+   "title": "运营专员"
+  },
+  {
+   "id": "u290",
+   "name": "李巧",
+   "deptId": "d44",
+   "title": "运营专员"
+  },
+  {
+   "id": "u291",
+   "name": "李梦婷",
+   "deptId": "d44",
+   "title": "广告专员"
+  },
+  {
+   "id": "u292",
+   "name": "李洁1",
+   "deptId": "d44",
+   "title": "运营专员"
+  },
+  {
+   "id": "u293",
+   "name": "李瑞玲",
+   "deptId": "d44",
+   "title": "运营专员"
+  },
+  {
+   "id": "u294",
+   "name": "李雪3",
+   "deptId": "d44",
+   "title": "广告专员"
+  },
+  {
+   "id": "u295",
+   "name": "杜思燕",
+   "deptId": "d44",
+   "title": "运营专员"
+  },
+  {
+   "id": "u296",
+   "name": "杨林静",
+   "deptId": "d44",
+   "title": "广告专员"
+  },
+  {
+   "id": "u297",
+   "name": "杨苹",
+   "deptId": "d44",
+   "title": "运营专员"
+  },
+  {
+   "id": "u298",
+   "name": "梅羽彤",
+   "deptId": "d44",
+   "title": "广告专员"
+  },
+  {
+   "id": "u299",
+   "name": "樊孟孟",
+   "deptId": "d44",
+   "title": "广告专员"
+  },
+  {
+   "id": "u300",
+   "name": "欧阳武",
+   "deptId": "d44",
+   "title": "运营小组负责人"
+  },
+  {
+   "id": "u301",
+   "name": "江童",
+   "deptId": "d44",
+   "title": "运营专员"
+  },
+  {
+   "id": "u302",
+   "name": "汪九斤",
+   "deptId": "d44",
+   "title": "运营专员"
+  },
+  {
+   "id": "u303",
+   "name": "王丹丹",
+   "deptId": "d44",
+   "title": "运营专员"
+  },
+  {
+   "id": "u304",
+   "name": "王霜",
+   "deptId": "d44",
+   "title": "运营专员"
+  },
+  {
+   "id": "u305",
+   "name": "胡阳",
+   "deptId": "d44",
+   "title": "运营专员"
+  },
+  {
+   "id": "u306",
+   "name": "苏嘉雯",
+   "deptId": "d44",
+   "title": "广告专员"
+  },
+  {
+   "id": "u307",
+   "name": "董妮娜",
+   "deptId": "d44",
+   "title": "运营专员"
+  },
+  {
+   "id": "u308",
+   "name": "解梅玲",
+   "deptId": "d44",
+   "title": "运营专员"
+  },
+  {
+   "id": "u309",
+   "name": "许欣雨",
+   "deptId": "d44",
+   "title": "广告专员"
+  },
+  {
+   "id": "u310",
+   "name": "郑孟婷",
+   "deptId": "d44",
+   "title": "运营专员"
+  },
+  {
+   "id": "u311",
+   "name": "郭银花",
+   "deptId": "d44",
+   "title": "广告专员"
+  },
+  {
+   "id": "u312",
+   "name": "陈云",
+   "deptId": "d44",
+   "title": "运营专员"
+  },
+  {
+   "id": "u313",
+   "name": "陈冬梅",
+   "deptId": "d44",
+   "title": "运营专员"
+  },
+  {
+   "id": "u314",
+   "name": "陈媛",
+   "deptId": "d44",
+   "title": "运营专员"
+  },
+  {
+   "id": "u315",
+   "name": "陈小冰",
+   "deptId": "d44",
+   "title": "运营小组负责人"
+  },
+  {
+   "id": "u316",
+   "name": "陈雨1",
+   "deptId": "d44",
+   "title": "运营专员"
+  },
+  {
+   "id": "u317",
+   "name": "陶建雄",
+   "deptId": "d44",
+   "title": "运营专员"
+  },
+  {
+   "id": "u318",
+   "name": "马静",
+   "deptId": "d44",
+   "title": "运营小组负责人"
+  },
+  {
+   "id": "u319",
+   "name": "黄雨昕",
+   "deptId": "d44",
+   "title": "广告专员"
+  },
+  {
+   "id": "u320",
+   "name": "黄黎辉1",
+   "deptId": "d44",
+   "title": "运营专员"
+  },
+  {
+   "id": "u321",
+   "name": "张文宇",
+   "deptId": "d45",
+   "title": "项目经理"
+  },
+  {
+   "id": "u322",
+   "name": "彭立康",
+   "deptId": "d45",
+   "title": "项目经理"
+  },
+  {
+   "id": "u323",
+   "name": "李叶苗",
+   "deptId": "d45",
+   "title": "项目经理"
+  },
+  {
+   "id": "u324",
+   "name": "段小迪",
+   "deptId": "d45",
+   "title": "项目经理"
+  },
+  {
+   "id": "u325",
+   "name": "王雨婷",
+   "deptId": "d45",
+   "title": "项目经理"
+  },
+  {
+   "id": "u326",
+   "name": "程晨",
+   "deptId": "d45",
+   "title": "项目经理"
+  },
+  {
+   "id": "u327",
+   "name": "郑爱玲",
+   "deptId": "d45",
+   "title": "项目经理"
+  },
+  {
+   "id": "u328",
+   "name": "郭庆旭",
+   "deptId": "d45",
+   "title": "项目经理"
+  },
+  {
+   "id": "u329",
+   "name": "韩丽",
+   "deptId": "d45",
+   "title": "项目经理"
+  },
+  {
+   "id": "u330",
+   "name": "丁俊",
+   "deptId": "d46",
+   "title": "供应链经理"
+  },
+  {
+   "id": "u331",
+   "name": "侯学壮",
+   "deptId": "d46",
+   "title": "QC"
+  },
+  {
+   "id": "u332",
+   "name": "刘中全",
+   "deptId": "d46",
+   "title": "QC"
+  },
+  {
+   "id": "u333",
+   "name": "刘伟传",
+   "deptId": "d46",
+   "title": "QC"
+  },
+  {
+   "id": "u334",
+   "name": "卞勇",
+   "deptId": "d46",
+   "title": "供应链总监兼系统架构师"
+  },
+  {
+   "id": "u335",
+   "name": "吴称",
+   "deptId": "d46",
+   "title": "QC"
+  },
+  {
+   "id": "u336",
+   "name": "尚选库",
+   "deptId": "d46",
+   "title": "QC"
+  },
+  {
+   "id": "u337",
+   "name": "尹欢",
+   "deptId": "d46",
+   "title": "QC"
+  },
+  {
+   "id": "u338",
+   "name": "李坤",
+   "deptId": "d46",
+   "title": "大件供应链经理"
+  },
+  {
+   "id": "u339",
+   "name": "李志平",
+   "deptId": "d46",
+   "title": "QC"
+  },
+  {
+   "id": "u340",
+   "name": "杜开太",
+   "deptId": "d46",
+   "title": "QC"
+  },
+  {
+   "id": "u341",
+   "name": "林春宇",
+   "deptId": "d46",
+   "title": "PMC"
+  },
+  {
+   "id": "u342",
+   "name": "潘飞宇",
+   "deptId": "d46",
+   "title": "QC"
+  },
+  {
+   "id": "u343",
+   "name": "王复兴",
+   "deptId": "d46",
+   "title": "QC"
+  },
+  {
+   "id": "u344",
+   "name": "王少刚",
+   "deptId": "d46",
+   "title": "产品供应链总监"
+  },
+  {
+   "id": "u345",
+   "name": "肖清华",
+   "deptId": "d46",
+   "title": "QC"
+  },
+  {
+   "id": "u346",
+   "name": "胥光伟",
+   "deptId": "d46",
+   "title": "QC"
+  },
+  {
+   "id": "u347",
+   "name": "虞俊敏",
+   "deptId": "d46",
+   "title": "QC"
+  },
+  {
+   "id": "u348",
+   "name": "高曙光",
+   "deptId": "d46",
+   "title": "QC"
+  },
+  {
+   "id": "u349",
+   "name": "黄俊鹏",
+   "deptId": "d46",
+   "title": "PMC"
+  },
+  {
+   "id": "u350",
+   "name": "黄锋1",
+   "deptId": "d46",
+   "title": "QC"
+  },
+  {
+   "id": "u351",
+   "name": "龚剑锋",
+   "deptId": "d46",
+   "title": "QC组长"
+  },
+  {
+   "id": "u352",
+   "name": "刘楠楠",
+   "deptId": "d47",
+   "title": "物流跟单"
+  },
+  {
+   "id": "u353",
+   "name": "周晓璐",
+   "deptId": "d47",
+   "title": "物流跟单"
+  },
+  {
+   "id": "u354",
+   "name": "宋昊轩",
+   "deptId": "d47",
+   "title": "物流专员"
+  },
+  {
+   "id": "u355",
+   "name": "张璨",
+   "deptId": "d47",
+   "title": "海外仓物流专员"
+  },
+  {
+   "id": "u356",
+   "name": "张磊炼",
+   "deptId": "d47",
+   "title": "物流专员"
+  },
+  {
+   "id": "u357",
+   "name": "薛俊华",
+   "deptId": "d47",
+   "title": "部门经理"
+  },
+  {
+   "id": "u358",
+   "name": "于丽华",
+   "deptId": "d48",
+   "title": "商务订单专员 "
+  },
+  {
+   "id": "u359",
+   "name": "刘翠仙",
+   "deptId": "d48",
+   "title": "包装设计专员"
+  },
+  {
+   "id": "u360",
+   "name": "吴欣",
+   "deptId": "d48",
+   "title": "全链路管控专员"
+  },
+  {
+   "id": "u361",
+   "name": "吴祝兵",
+   "deptId": "d48",
+   "title": "全链路管控专员"
+  },
+  {
+   "id": "u362",
+   "name": "方天宝",
+   "deptId": "d48",
+   "title": "商务订单组长"
+  },
+  {
+   "id": "u363",
+   "name": "李慧跃",
+   "deptId": "d48",
+   "title": "SQE"
+  },
+  {
+   "id": "u364",
+   "name": "詹丹",
+   "deptId": "d48",
+   "title": "SQE"
+  },
+  {
+   "id": "u365",
+   "name": "赵雪芬",
+   "deptId": "d48",
+   "title": "SQE"
+  },
+  {
+   "id": "u366",
+   "name": "郭子明",
+   "deptId": "d48",
+   "title": "全链路管控专员"
+  },
+  {
+   "id": "u367",
+   "name": "郭志娥",
+   "deptId": "d48",
+   "title": "包装设计组长"
+  },
+  {
+   "id": "u368",
+   "name": "黄斓俊",
+   "deptId": "d48",
+   "title": "商务订单专员"
+  },
+  {
+   "id": "u369",
+   "name": "黄松彬",
+   "deptId": "d48",
+   "title": "商务订单专员 "
+  },
+  {
+   "id": "u370",
+   "name": "于铭洋",
+   "deptId": "d49",
+   "title": "产品工程师助理"
+  },
+  {
+   "id": "u371",
+   "name": "余文昌",
+   "deptId": "d49",
+   "title": "产品工程师"
+  },
+  {
+   "id": "u372",
+   "name": "刘波1",
+   "deptId": "d49",
+   "title": "产品工程师"
+  },
+  {
+   "id": "u373",
+   "name": "刘莽",
+   "deptId": "d49",
+   "title": "产品工程师"
+  },
+  {
+   "id": "u374",
+   "name": "曾宪海",
+   "deptId": "d49",
+   "title": "产品工程师"
+  },
+  {
+   "id": "u375",
+   "name": "朱东华",
+   "deptId": "d49",
+   "title": "产品工程师"
+  },
+  {
+   "id": "u376",
+   "name": "李林桦",
+   "deptId": "d49",
+   "title": "产品工程师"
+  },
+  {
+   "id": "u377",
+   "name": "段先剑",
+   "deptId": "d49",
+   "title": "产品工程师"
+  },
+  {
+   "id": "u378",
+   "name": "汤宇",
+   "deptId": "d49",
+   "title": "工程师助理"
+  },
+  {
+   "id": "u379",
+   "name": "汪杰1",
+   "deptId": "d49",
+   "title": "产品工程师助理"
+  },
+  {
+   "id": "u380",
+   "name": "沈召杰",
+   "deptId": "d49",
+   "title": "产品工程师"
+  },
+  {
+   "id": "u381",
+   "name": "王延华",
+   "deptId": "d49",
+   "title": "产品工程师"
+  },
+  {
+   "id": "u382",
+   "name": "王建港",
+   "deptId": "d49",
+   "title": "产品工程师"
+  },
+  {
+   "id": "u383",
+   "name": "王梦乐",
+   "deptId": "d49",
+   "title": "产品工程师"
+  },
+  {
+   "id": "u384",
+   "name": "王阳",
+   "deptId": "d49",
+   "title": "产品工程师"
+  },
+  {
+   "id": "u385",
+   "name": "萧永光",
+   "deptId": "d49",
+   "title": "产品工程师"
+  },
+  {
+   "id": "u386",
+   "name": "袁智祥",
+   "deptId": "d49",
+   "title": "产品工程师"
+  },
+  {
+   "id": "u387",
+   "name": "詹正贤",
+   "deptId": "d49",
+   "title": "产品工程师"
+  },
+  {
+   "id": "u388",
+   "name": "赵泽乐",
+   "deptId": "d49",
+   "title": "组长"
+  },
+  {
+   "id": "u389",
+   "name": "郭庆发",
+   "deptId": "d49",
+   "title": "产品工程师"
+  },
+  {
+   "id": "u390",
+   "name": "郭林华",
+   "deptId": "d49",
+   "title": "产品企划"
+  },
+  {
+   "id": "u391",
+   "name": "陈加庆",
+   "deptId": "d49",
+   "title": "产品工程师"
+  },
+  {
+   "id": "u392",
+   "name": "余俊",
+   "deptId": "d50",
+   "title": "运营专员"
+  },
+  {
+   "id": "u393",
+   "name": "周颖",
+   "deptId": "d50",
+   "title": "运营专员"
+  },
+  {
+   "id": "u394",
+   "name": "孔淼",
+   "deptId": "d50",
+   "title": "运营专员"
+  },
+  {
+   "id": "u395",
+   "name": "李逸婷",
+   "deptId": "d50",
+   "title": "运营专员"
+  },
+  {
+   "id": "u396",
+   "name": "梅雪松",
+   "deptId": "d50",
+   "title": "运营专员"
+  },
+  {
+   "id": "u397",
+   "name": "汪文豪",
+   "deptId": "d50",
+   "title": "运营专员"
+  },
+  {
+   "id": "u398",
+   "name": "汪魏",
+   "deptId": "d50",
+   "title": "运营专员"
+  },
+  {
+   "id": "u399",
+   "name": "王泰平",
+   "deptId": "d50",
+   "title": "客服专员"
+  },
+  {
+   "id": "u400",
+   "name": "蒋小涵",
+   "deptId": "d50",
+   "title": "客服专员"
+  },
+  {
+   "id": "u401",
+   "name": "袁小健",
+   "deptId": "d50",
+   "title": "运营专员"
+  },
+  {
+   "id": "u402",
+   "name": "金玉玲",
+   "deptId": "d50",
+   "title": "运营开发主管"
+  },
+  {
+   "id": "u403",
+   "name": "陈慧茹",
+   "deptId": "d50",
+   "title": "客服专员"
+  },
+  {
+   "id": "u404",
+   "name": "高娴",
+   "deptId": "d50",
+   "title": "运营专员"
+  },
+  {
+   "id": "u405",
+   "name": "黄丽",
+   "deptId": "d50",
+   "title": "客服专员"
+  },
+  {
+   "id": "u406",
+   "name": "黄伶伶",
+   "deptId": "d50",
+   "title": "客服专员"
+  },
+  {
+   "id": "u407",
+   "name": "王海莹",
+   "deptId": "d51",
+   "title": "人事经理"
+  },
+  {
+   "id": "u408",
+   "name": "王苏皖1",
+   "deptId": "d51",
+   "title": "人事专员"
+  },
+  {
+   "id": "u409",
+   "name": "郑向南",
+   "deptId": "d51",
+   "title": "人事专员"
+  },
+  {
+   "id": "u410",
+   "name": "隋东焕",
+   "deptId": "d51",
+   "title": "人事专员"
+  },
+  {
+   "id": "u411",
+   "name": "乐思智",
+   "deptId": "d53",
+   "title": "运营专员"
+  },
+  {
+   "id": "u412",
+   "name": "朱建俊",
+   "deptId": "d53",
+   "title": "运营组长—见习"
+  },
+  {
+   "id": "u413",
+   "name": "楼婕",
+   "deptId": "d53",
+   "title": "运营专员"
+  },
+  {
+   "id": "u414",
+   "name": "江晓扬",
+   "deptId": "d53",
+   "title": "运营专员"
+  },
+  {
+   "id": "u415",
+   "name": "罗瑞旗",
+   "deptId": "d53",
+   "title": "运营专员"
+  },
+  {
+   "id": "u416",
+   "name": "陈玲玲",
+   "deptId": "d53",
+   "title": "运营专员"
+  },
+  {
+   "id": "u417",
+   "name": "陈龙旭",
+   "deptId": "d53",
+   "title": "运营专员"
+  },
+  {
+   "id": "u418",
+   "name": "周文栋",
+   "deptId": "d54",
+   "title": "合规专员"
+  },
+  {
+   "id": "u419",
+   "name": "郑伊晨",
+   "deptId": "d55",
+   "title": " 物流跟单"
+  },
+  {
+   "id": "u420",
+   "name": "陈煜",
+   "deptId": "d55",
+   "title": "物流跟单"
+  },
+  {
+   "id": "u421",
+   "name": "何可人",
+   "deptId": "d56",
+   "title": "商业分析师"
+  },
+  {
+   "id": "u422",
+   "name": "刘水淼",
+   "deptId": "d56",
+   "title": "产品开发专员"
+  },
+  {
+   "id": "u423",
+   "name": "张昊1",
+   "deptId": "d56",
+   "title": "商业分析师"
+  },
+  {
+   "id": "u424",
+   "name": "张赵毅",
+   "deptId": "d56",
+   "title": "商业分析师（项目）"
+  },
+  {
+   "id": "u425",
+   "name": "徐状杰",
+   "deptId": "d56",
+   "title": "产品开发专员"
+  },
+  {
+   "id": "u426",
+   "name": "林启涛",
+   "deptId": "d56",
+   "title": "产品开发专员"
+  },
+  {
+   "id": "u427",
+   "name": "柏东",
+   "deptId": "d56",
+   "title": "产品开发专员"
+  },
+  {
+   "id": "u428",
+   "name": "柴徐钡",
+   "deptId": "d56",
+   "title": "产品开发专员"
+  },
+  {
+   "id": "u429",
+   "name": "梅校寅",
+   "deptId": "d56",
+   "title": "商业分析师（项目）"
+  },
+  {
+   "id": "u430",
+   "name": "肖海浪",
+   "deptId": "d56",
+   "title": "结构工程师"
+  },
+  {
+   "id": "u431",
+   "name": "陈涛",
+   "deptId": "d56",
+   "title": "部门经理"
+  },
+  {
+   "id": "u432",
+   "name": "周井明",
+   "deptId": "d57",
+   "title": "摄影助理"
+  },
+  {
+   "id": "u433",
+   "name": "周佳莹",
+   "deptId": "d57",
+   "title": "摄影剪辑"
+  },
+  {
+   "id": "u434",
+   "name": "张嘉明",
+   "deptId": "d57",
+   "title": "美工"
+  },
+  {
+   "id": "u435",
+   "name": "沈思圆",
+   "deptId": "d57",
+   "title": "摄影剪辑"
+  },
+  {
+   "id": "u436",
+   "name": "马森林",
+   "deptId": "d57",
+   "title": "摄影剪辑"
+  },
+  {
+   "id": "u437",
+   "name": "郑绘耘",
+   "deptId": "d58",
+   "title": "会计"
+  },
+  {
+   "id": "u438",
+   "name": "陈狄炜",
+   "deptId": "d59",
+   "title": "SQE"
+  },
+  {
+   "id": "u439",
+   "name": "吴建慧",
+   "deptId": "d60",
+   "title": "海外社媒运营"
+  },
+  {
+   "id": "u440",
+   "name": "姜勇",
+   "deptId": "d60",
+   "title": "产品开发专员"
+  },
+  {
+   "id": "u441",
+   "name": "施天龙",
+   "deptId": "d60",
+   "title": "产品工程师（健身器材）"
+  },
+  {
+   "id": "u442",
+   "name": "汤梦晴",
+   "deptId": "d60",
+   "title": "海外社媒运营"
+  },
+  {
+   "id": "u443",
+   "name": "甘纯涛",
+   "deptId": "d60",
+   "title": "产品企划"
+  },
+  {
+   "id": "u444",
+   "name": "邓哲",
+   "deptId": "d60",
+   "title": "运营专员"
+  },
+  {
+   "id": "u445",
+   "name": "刘思佳",
+   "deptId": "d61",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u446",
+   "name": "张嘉慧",
+   "deptId": "d61",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u447",
+   "name": "张璇",
+   "deptId": "d61",
+   "title": "品线运营督导员"
+  },
+  {
+   "id": "u448",
+   "name": "王盈润",
+   "deptId": "d61",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u449",
+   "name": "黄嘉敏",
+   "deptId": "d61",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u450",
+   "name": "何寅亮",
+   "deptId": "d62",
+   "title": "运营专员"
+  },
+  {
+   "id": "u451",
+   "name": "吴强帮",
+   "deptId": "d62",
+   "title": "运营专员"
+  },
+  {
+   "id": "u452",
+   "name": "孙小雨",
+   "deptId": "d62",
+   "title": "运营专员"
+  },
+  {
+   "id": "u453",
+   "name": "庞艳芳",
+   "deptId": "d62",
+   "title": "运营组长"
+  },
+  {
+   "id": "u454",
+   "name": "朱松雨",
+   "deptId": "d62",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u455",
+   "name": "李昂",
+   "deptId": "d62",
+   "title": "运营专员"
+  },
+  {
+   "id": "u456",
+   "name": "林庆娜",
+   "deptId": "d62",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u457",
+   "name": "欧家銮",
+   "deptId": "d62",
+   "title": "运营组长"
+  },
+  {
+   "id": "u458",
+   "name": "欧蕴韫",
+   "deptId": "d62",
+   "title": "运营专员"
+  },
+  {
+   "id": "u459",
+   "name": "段梦侠",
+   "deptId": "d62",
+   "title": "运营专员"
+  },
+  {
+   "id": "u460",
+   "name": "段雅琴",
+   "deptId": "d62",
+   "title": "运营专员"
+  },
+  {
+   "id": "u461",
+   "name": "毛海愉",
+   "deptId": "d62",
+   "title": "运营专员"
+  },
+  {
+   "id": "u462",
+   "name": "潘蕊",
+   "deptId": "d62",
+   "title": "运营专员"
+  },
+  {
+   "id": "u463",
+   "name": "王娜",
+   "deptId": "d62",
+   "title": "运营专员"
+  },
+  {
+   "id": "u464",
+   "name": "王思博",
+   "deptId": "d62",
+   "title": "运营专员"
+  },
+  {
+   "id": "u465",
+   "name": "申昀蓓",
+   "deptId": "d62",
+   "title": "运营专员"
+  },
+  {
+   "id": "u466",
+   "name": "秦月",
+   "deptId": "d62",
+   "title": "运营专员"
+  },
+  {
+   "id": "u467",
+   "name": "程玲",
+   "deptId": "d62",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u468",
+   "name": "罗洁",
+   "deptId": "d62",
+   "title": "部门经理"
+  },
+  {
+   "id": "u469",
+   "name": "罗紫晴",
+   "deptId": "d62",
+   "title": "运营专员"
+  },
+  {
+   "id": "u470",
+   "name": "肖乐英",
+   "deptId": "d62",
+   "title": "运营专员"
+  },
+  {
+   "id": "u471",
+   "name": "蓝键菊",
+   "deptId": "d62",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u472",
+   "name": "詹嘉锐",
+   "deptId": "d62",
+   "title": "运营专员"
+  },
+  {
+   "id": "u473",
+   "name": "赵俊强",
+   "deptId": "d62",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u474",
+   "name": "赵孟然",
+   "deptId": "d62",
+   "title": "运营专员"
+  },
+  {
+   "id": "u475",
+   "name": "邓媛元",
+   "deptId": "d62",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u476",
+   "name": "郭运萍",
+   "deptId": "d62",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u477",
+   "name": "鲁雅洁",
+   "deptId": "d62",
+   "title": "海外社媒运营"
+  },
+  {
+   "id": "u478",
+   "name": "丁紫怡",
+   "deptId": "d63",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u479",
+   "name": "刘万玲",
+   "deptId": "d63",
+   "title": "项目经理培养"
+  },
+  {
+   "id": "u480",
+   "name": "孙娜娜",
+   "deptId": "d63",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u481",
+   "name": "梅金晶",
+   "deptId": "d63",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u482",
+   "name": "欧明兰",
+   "deptId": "d63",
+   "title": "项目经理"
+  },
+  {
+   "id": "u483",
+   "name": "董雅琦",
+   "deptId": "d63",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u484",
+   "name": "郑克静",
+   "deptId": "d63",
+   "title": "项目经理培养"
+  },
+  {
+   "id": "u485",
+   "name": "陈若兰",
+   "deptId": "d63",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u486",
+   "name": "何玲",
+   "deptId": "d64",
+   "title": "广告专员"
+  },
+  {
+   "id": "u487",
+   "name": "余凡",
+   "deptId": "d64",
+   "title": "广告专员"
+  },
+  {
+   "id": "u488",
+   "name": "冯学成",
+   "deptId": "d64",
+   "title": "运营专员"
+  },
+  {
+   "id": "u489",
+   "name": "刘欣宇",
+   "deptId": "d64",
+   "title": "广告专员"
+  },
+  {
+   "id": "u490",
+   "name": "包丽文",
+   "deptId": "d64",
+   "title": "运营专员"
+  },
+  {
+   "id": "u491",
+   "name": "吴仕迪",
+   "deptId": "d64",
+   "title": "运营专员"
+  },
+  {
+   "id": "u492",
+   "name": "吴珊珊",
+   "deptId": "d64",
+   "title": "广告专员"
+  },
+  {
+   "id": "u493",
+   "name": "吴秋香",
+   "deptId": "d64",
+   "title": "运营专员"
+  },
+  {
+   "id": "u494",
+   "name": "周滢",
+   "deptId": "d64",
+   "title": "运营专员"
+  },
+  {
+   "id": "u495",
+   "name": "孟欣悦",
+   "deptId": "d64",
+   "title": "广告专员"
+  },
+  {
+   "id": "u496",
+   "name": "宋志瑶",
+   "deptId": "d64",
+   "title": "运营专员"
+  },
+  {
+   "id": "u497",
+   "name": "崔杰",
+   "deptId": "d64",
+   "title": "运营专员"
+  },
+  {
+   "id": "u498",
+   "name": "崔艳丽",
+   "deptId": "d64",
+   "title": "运营专员"
+  },
+  {
+   "id": "u499",
+   "name": "张倩2",
+   "deptId": "d64",
+   "title": "广告专员"
+  },
+  {
+   "id": "u500",
+   "name": "张可",
+   "deptId": "d64",
+   "title": "广告代理组长"
+  },
+  {
+   "id": "u501",
+   "name": "张娟",
+   "deptId": "d64",
+   "title": "广告小组负责人"
+  },
+  {
+   "id": "u502",
+   "name": "张晶",
+   "deptId": "d64",
+   "title": "广告专员"
+  },
+  {
+   "id": "u503",
+   "name": "张琳",
+   "deptId": "d64",
+   "title": "广告专员"
+  },
+  {
+   "id": "u504",
+   "name": "张舒娅",
+   "deptId": "d64",
+   "title": "运营专员"
+  },
+  {
+   "id": "u505",
+   "name": "张雪2",
+   "deptId": "d64",
+   "title": "广告专员"
+  },
+  {
+   "id": "u506",
+   "name": "徐丽敏",
+   "deptId": "d64",
+   "title": "运营专员"
+  },
+  {
+   "id": "u507",
+   "name": "戚贝贝",
+   "deptId": "d64",
+   "title": "广告专员"
+  },
+  {
+   "id": "u508",
+   "name": "时文洁",
+   "deptId": "d64",
+   "title": "运营专员"
+  },
+  {
+   "id": "u509",
+   "name": "朱欣雅",
+   "deptId": "d64",
+   "title": "运营专员"
+  },
+  {
+   "id": "u510",
+   "name": "朱鹏鹏",
+   "deptId": "d64",
+   "title": "运营专员"
+  },
+  {
+   "id": "u511",
+   "name": "李婷1",
+   "deptId": "d64",
+   "title": "运营专员"
+  },
+  {
+   "id": "u512",
+   "name": "李晓庆",
+   "deptId": "d64",
+   "title": "广告专员"
+  },
+  {
+   "id": "u513",
+   "name": "李景鑫",
+   "deptId": "d64",
+   "title": "广告专员"
+  },
+  {
+   "id": "u514",
+   "name": "杨婷",
+   "deptId": "d64",
+   "title": "广告小组负责人"
+  },
+  {
+   "id": "u515",
+   "name": "杨永兴",
+   "deptId": "d64",
+   "title": "运营专员"
+  },
+  {
+   "id": "u516",
+   "name": "杨海燕1",
+   "deptId": "d64",
+   "title": "广告专员"
+  },
+  {
+   "id": "u517",
+   "name": "柯静",
+   "deptId": "d64",
+   "title": "运营专员"
+  },
+  {
+   "id": "u518",
+   "name": "汤荣凤",
+   "deptId": "d64",
+   "title": "广告专员"
+  },
+  {
+   "id": "u519",
+   "name": "王雨洁",
+   "deptId": "d64",
+   "title": "广告专员"
+  },
+  {
+   "id": "u520",
+   "name": "程思雨",
+   "deptId": "d64",
+   "title": "运营专员"
+  },
+  {
+   "id": "u521",
+   "name": "章月亭",
+   "deptId": "d64",
+   "title": "广告组长"
+  },
+  {
+   "id": "u522",
+   "name": "符雯静",
+   "deptId": "d64",
+   "title": "海外社媒运营"
+  },
+  {
+   "id": "u523",
+   "name": "罗然",
+   "deptId": "d64",
+   "title": "广告专员"
+  },
+  {
+   "id": "u524",
+   "name": "胡雯奕",
+   "deptId": "d64",
+   "title": "广告专员"
+  },
+  {
+   "id": "u525",
+   "name": "葛文轩",
+   "deptId": "d64",
+   "title": "广告专员"
+  },
+  {
+   "id": "u526",
+   "name": "褚娜",
+   "deptId": "d64",
+   "title": "广告专员"
+  },
+  {
+   "id": "u527",
+   "name": "褚晓旭",
+   "deptId": "d64",
+   "title": "广告专员"
+  },
+  {
+   "id": "u528",
+   "name": "谢志郁",
+   "deptId": "d64",
+   "title": "广告组长"
+  },
+  {
+   "id": "u529",
+   "name": "谢琪",
+   "deptId": "d64",
+   "title": "运营组长"
+  },
+  {
+   "id": "u530",
+   "name": "谷宇晗",
+   "deptId": "d64",
+   "title": "运营专员"
+  },
+  {
+   "id": "u531",
+   "name": "赵新琦",
+   "deptId": "d64",
+   "title": "运营专员"
+  },
+  {
+   "id": "u532",
+   "name": "邬守军",
+   "deptId": "d64",
+   "title": "运营专员"
+  },
+  {
+   "id": "u533",
+   "name": "郑凯",
+   "deptId": "d64",
+   "title": "运营专员"
+  },
+  {
+   "id": "u534",
+   "name": "金珺如",
+   "deptId": "d64",
+   "title": "广告专员"
+  },
+  {
+   "id": "u535",
+   "name": "金秀琴",
+   "deptId": "d64",
+   "title": "广告专员"
+  },
+  {
+   "id": "u536",
+   "name": "陈慧",
+   "deptId": "d64",
+   "title": "运营专员"
+  },
+  {
+   "id": "u537",
+   "name": "陈潞",
+   "deptId": "d64",
+   "title": "运营专员"
+  },
+  {
+   "id": "u538",
+   "name": "陈玉倩",
+   "deptId": "d64",
+   "title": "运营专员"
+  },
+  {
+   "id": "u539",
+   "name": "陈静",
+   "deptId": "d64",
+   "title": "海外社媒运营"
+  },
+  {
+   "id": "u540",
+   "name": "陶淑婷",
+   "deptId": "d64",
+   "title": "运营专员"
+  },
+  {
+   "id": "u541",
+   "name": "雷升声",
+   "deptId": "d64",
+   "title": "广告专员"
+  },
+  {
+   "id": "u542",
+   "name": "唐子莹",
+   "deptId": "d67",
+   "title": "开发设计专员"
+  },
+  {
+   "id": "u543",
+   "name": "黄静怡",
+   "deptId": "d67",
+   "title": "开发设计专员"
+  },
+  {
+   "id": "u544",
+   "name": "夏媛",
+   "deptId": "d69",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u545",
+   "name": "陈茵思",
+   "deptId": "d69",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u546",
+   "name": "韩翠平",
+   "deptId": "d69",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u547",
+   "name": "黄致锦",
+   "deptId": "d69",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u548",
+   "name": "杨婉彤",
+   "deptId": "d71",
+   "title": "服装设计开发"
+  },
+  {
+   "id": "u549",
+   "name": "姚松生",
+   "deptId": "d72",
+   "title": "跟单员"
+  },
+  {
+   "id": "u550",
+   "name": "廖灿锐",
+   "deptId": "d72",
+   "title": "跟单员"
+  },
+  {
+   "id": "u551",
+   "name": "刘加者",
+   "deptId": "d73",
+   "title": "PMC"
+  },
+  {
+   "id": "u552",
+   "name": "卢社良",
+   "deptId": "d73",
+   "title": "软件产品经理"
+  },
+  {
+   "id": "u553",
+   "name": "孙倩茹",
+   "deptId": "d73",
+   "title": "工程师助理"
+  },
+  {
+   "id": "u554",
+   "name": "孟立",
+   "deptId": "d73",
+   "title": "建模师"
+  },
+  {
+   "id": "u555",
+   "name": "崔帅航",
+   "deptId": "d73",
+   "title": "产品工程师助理"
+  },
+  {
+   "id": "u556",
+   "name": "崔贺帅",
+   "deptId": "d73",
+   "title": "研发工程师"
+  },
+  {
+   "id": "u557",
+   "name": "张莹珊",
+   "deptId": "d73",
+   "title": "大件精品美工"
+  },
+  {
+   "id": "u558",
+   "name": "徐赞培",
+   "deptId": "d73",
+   "title": "QC"
+  },
+  {
+   "id": "u559",
+   "name": "杨兴仁",
+   "deptId": "d73",
+   "title": "产品工程师"
+  },
+  {
+   "id": "u560",
+   "name": "杨德尚",
+   "deptId": "d73",
+   "title": "产品工程师"
+  },
+  {
+   "id": "u561",
+   "name": "杨德隆",
+   "deptId": "d73",
+   "title": "组长"
+  },
+  {
+   "id": "u562",
+   "name": "柯桂奇",
+   "deptId": "d73",
+   "title": "摄影剪辑"
+  },
+  {
+   "id": "u563",
+   "name": "梁学勇",
+   "deptId": "d73",
+   "title": "建模师"
+  },
+  {
+   "id": "u564",
+   "name": "王武才",
+   "deptId": "d73",
+   "title": "产品工程师"
+  },
+  {
+   "id": "u565",
+   "name": "王海涛",
+   "deptId": "d73",
+   "title": "PMC"
+  },
+  {
+   "id": "u566",
+   "name": "肖力",
+   "deptId": "d73",
+   "title": "产品工程师"
+  },
+  {
+   "id": "u567",
+   "name": "蓝东民",
+   "deptId": "d73",
+   "title": "建模师"
+  },
+  {
+   "id": "u568",
+   "name": "贺礼建",
+   "deptId": "d73",
+   "title": "结构工程师"
+  },
+  {
+   "id": "u569",
+   "name": "雷来广",
+   "deptId": "d73",
+   "title": "建模师"
+  },
+  {
+   "id": "u570",
+   "name": "齐小雷",
+   "deptId": "d73",
+   "title": "QC"
+  },
+  {
+   "id": "u571",
+   "name": "龚安",
+   "deptId": "d73",
+   "title": "产品工程师"
+  },
+  {
+   "id": "u572",
+   "name": "张岩",
+   "deptId": "d75",
+   "title": "研发工程师"
+  },
+  {
+   "id": "u573",
+   "name": "李太康1",
+   "deptId": "d75",
+   "title": "产品工程师"
+  },
+  {
+   "id": "u574",
+   "name": "祁树东",
+   "deptId": "d75",
+   "title": "QC"
+  },
+  {
+   "id": "u575",
+   "name": "李金辉",
+   "deptId": "d76",
+   "title": "产品工程师"
+  },
+  {
+   "id": "u576",
+   "name": "吴璟涵",
+   "deptId": "d77",
+   "title": "产品工程师"
+  },
+  {
+   "id": "u577",
+   "name": "黄孝贵",
+   "deptId": "d77",
+   "title": "QC"
+  },
+  {
+   "id": "u578",
+   "name": "hà văn sang 何文商",
+   "deptId": "d78",
+   "title": "QC"
+  },
+  {
+   "id": "u579",
+   "name": "曾波",
+   "deptId": "d78",
+   "title": "产品工程师"
+  },
+  {
+   "id": "u580",
+   "name": "谭文寿",
+   "deptId": "d78",
+   "title": "产品工程师"
+  },
+  {
+   "id": "u581",
+   "name": "马浩",
+   "deptId": "d78",
+   "title": "产品工程师"
+  },
+  {
+   "id": "u582",
+   "name": "严天龙",
+   "deptId": "d79",
+   "title": "验货包装"
+  },
+  {
+   "id": "u583",
+   "name": "严晓林",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u584",
+   "name": "严红建",
+   "deptId": "d79",
+   "title": "抽真空"
+  },
+  {
+   "id": "u585",
+   "name": "于叶君",
+   "deptId": "d79",
+   "title": "验货包装"
+  },
+  {
+   "id": "u586",
+   "name": "余宝秀",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u587",
+   "name": "刘勇江",
+   "deptId": "d79",
+   "title": "验货包装"
+  },
+  {
+   "id": "u588",
+   "name": "刘春雪",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u589",
+   "name": "卢美利",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u590",
+   "name": "叶盈盈",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u591",
+   "name": "吕美玲",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u592",
+   "name": "吴丰娥",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u593",
+   "name": "吴松强",
+   "deptId": "d79",
+   "title": "验货包装"
+  },
+  {
+   "id": "u594",
+   "name": "吴潺潺",
+   "deptId": "d79",
+   "title": "发货"
+  },
+  {
+   "id": "u595",
+   "name": "吴秀莲",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u596",
+   "name": "吴自安",
+   "deptId": "d79",
+   "title": "验货包装"
+  },
+  {
+   "id": "u597",
+   "name": "周乐亮",
+   "deptId": "d79",
+   "title": "发货"
+  },
+  {
+   "id": "u598",
+   "name": "周乐红",
+   "deptId": "d79",
+   "title": "发货"
+  },
+  {
+   "id": "u599",
+   "name": "周太靖",
+   "deptId": "d79",
+   "title": "发货"
+  },
+  {
+   "id": "u600",
+   "name": "周捷",
+   "deptId": "d79",
+   "title": "验货包装"
+  },
+  {
+   "id": "u601",
+   "name": "周玲",
+   "deptId": "d79",
+   "title": "抽真空"
+  },
+  {
+   "id": "u602",
+   "name": "周荣亮",
+   "deptId": "d79",
+   "title": "发货"
+  },
+  {
+   "id": "u603",
+   "name": "周荷姣",
+   "deptId": "d79",
+   "title": "胶边-兼职"
+  },
+  {
+   "id": "u604",
+   "name": "唐剑辉",
+   "deptId": "d79",
+   "title": "抽真空"
+  },
+  {
+   "id": "u605",
+   "name": "唐勇",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u606",
+   "name": "孔娜",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u607",
+   "name": "孙坤1",
+   "deptId": "d79",
+   "title": "验货包装"
+  },
+  {
+   "id": "u608",
+   "name": "宋书靖",
+   "deptId": "d79",
+   "title": "理货"
+  },
+  {
+   "id": "u609",
+   "name": "宋琴",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u610",
+   "name": "尹南英",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u611",
+   "name": "帅裕安",
+   "deptId": "d79",
+   "title": "抽真空"
+  },
+  {
+   "id": "u612",
+   "name": "帅裕秀",
+   "deptId": "d79",
+   "title": "胶边"
+  },
+  {
+   "id": "u613",
+   "name": "张仕强",
+   "deptId": "d79",
+   "title": "抽真空"
+  },
+  {
+   "id": "u614",
+   "name": "张仲俊",
+   "deptId": "d79",
+   "title": "发货"
+  },
+  {
+   "id": "u615",
+   "name": "张文毅",
+   "deptId": "d79",
+   "title": "组合工厂拣货"
+  },
+  {
+   "id": "u616",
+   "name": "张涛",
+   "deptId": "d79",
+   "title": "验货包装"
+  },
+  {
+   "id": "u617",
+   "name": "张淦红",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u618",
+   "name": "张澳港",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u619",
+   "name": "张燕",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u620",
+   "name": "张玉龙",
+   "deptId": "d79",
+   "title": "理货"
+  },
+  {
+   "id": "u621",
+   "name": "张真光",
+   "deptId": "d79",
+   "title": "抽真空"
+  },
+  {
+   "id": "u622",
+   "name": "彭荣苹",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u623",
+   "name": "徐汉",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u624",
+   "name": "徐菊",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u625",
+   "name": "成庭",
+   "deptId": "d79",
+   "title": "验货包装"
+  },
+  {
+   "id": "u626",
+   "name": "方艺钢",
+   "deptId": "d79",
+   "title": "抽真空"
+  },
+  {
+   "id": "u627",
+   "name": "曹世春",
+   "deptId": "d79",
+   "title": "拣货"
+  },
+  {
+   "id": "u628",
+   "name": "曹开元",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u629",
+   "name": "曾维荣",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u630",
+   "name": "朱圣童",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u631",
+   "name": "朱康军",
+   "deptId": "d79",
+   "title": "抽真空"
+  },
+  {
+   "id": "u632",
+   "name": "朱成兵1",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u633",
+   "name": "朱滕遑",
+   "deptId": "d79",
+   "title": "理货"
+  },
+  {
+   "id": "u634",
+   "name": "朱灵丽",
+   "deptId": "d79",
+   "title": "胶边-兼职"
+  },
+  {
+   "id": "u635",
+   "name": "朱灵英",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u636",
+   "name": "朱焕玲",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u637",
+   "name": "李佰涛",
+   "deptId": "d79",
+   "title": "发货"
+  },
+  {
+   "id": "u638",
+   "name": "李勇1",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u639",
+   "name": "李勇2",
+   "deptId": "d79",
+   "title": "发货"
+  },
+  {
+   "id": "u640",
+   "name": "李曼霞",
+   "deptId": "d79",
+   "title": "部门经理"
+  },
+  {
+   "id": "u641",
+   "name": "李美",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u642",
+   "name": "李艳秋",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u643",
+   "name": "杜帅",
+   "deptId": "d79",
+   "title": "发货"
+  },
+  {
+   "id": "u644",
+   "name": "杨红燕",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u645",
+   "name": "杨雪地",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u646",
+   "name": "林早君",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u647",
+   "name": "梁光星",
+   "deptId": "d79",
+   "title": "抽真空"
+  },
+  {
+   "id": "u648",
+   "name": "沈莎莎",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u649",
+   "name": "洪江兴",
+   "deptId": "d79",
+   "title": "验货包装"
+  },
+  {
+   "id": "u650",
+   "name": "涂运飞",
+   "deptId": "d79",
+   "title": "发货"
+  },
+  {
+   "id": "u651",
+   "name": "潘小惠",
+   "deptId": "d79",
+   "title": "胶边"
+  },
+  {
+   "id": "u652",
+   "name": "潘志峰1",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u653",
+   "name": "王华",
+   "deptId": "d79",
+   "title": "发货"
+  },
+  {
+   "id": "u654",
+   "name": "王吉浩",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u655",
+   "name": "王立",
+   "deptId": "d79",
+   "title": "胶边"
+  },
+  {
+   "id": "u656",
+   "name": "王航江",
+   "deptId": "d79",
+   "title": "验货包装"
+  },
+  {
+   "id": "u657",
+   "name": "王超",
+   "deptId": "d79",
+   "title": "组合工厂拣货"
+  },
+  {
+   "id": "u658",
+   "name": "石志刚",
+   "deptId": "d79",
+   "title": "发货"
+  },
+  {
+   "id": "u659",
+   "name": "石群英",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u660",
+   "name": "程灵光",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u661",
+   "name": "芮慧燕",
+   "deptId": "d79",
+   "title": "胶边-兼职"
+  },
+  {
+   "id": "u662",
+   "name": "蒋晨晨1",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u663",
+   "name": "蔡美华",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u664",
+   "name": "虞旦松1",
+   "deptId": "d79",
+   "title": "发货"
+  },
+  {
+   "id": "u665",
+   "name": "许戎文",
+   "deptId": "d79",
+   "title": "理货"
+  },
+  {
+   "id": "u666",
+   "name": "许朝龙",
+   "deptId": "d79",
+   "title": "验货包装"
+  },
+  {
+   "id": "u667",
+   "name": "谭炳华",
+   "deptId": "d79",
+   "title": "抽真空"
+  },
+  {
+   "id": "u668",
+   "name": "赵卫",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u669",
+   "name": "赵国栋",
+   "deptId": "d79",
+   "title": "理货"
+  },
+  {
+   "id": "u670",
+   "name": "赵晚珍",
+   "deptId": "d79",
+   "title": "理货"
+  },
+  {
+   "id": "u671",
+   "name": "赵群群",
+   "deptId": "d79",
+   "title": "核查"
+  },
+  {
+   "id": "u672",
+   "name": "赵诗韵",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u673",
+   "name": "邓云茂",
+   "deptId": "d79",
+   "title": "验货包装"
+  },
+  {
+   "id": "u674",
+   "name": "邓荣花",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u675",
+   "name": "邵明勇",
+   "deptId": "d79",
+   "title": "验货包装"
+  },
+  {
+   "id": "u676",
+   "name": "邹立虎",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u677",
+   "name": "郑文虎",
+   "deptId": "d79",
+   "title": "抽真空"
+  },
+  {
+   "id": "u678",
+   "name": "郭振",
+   "deptId": "d79",
+   "title": "组合工厂拣货"
+  },
+  {
+   "id": "u679",
+   "name": "郭桂枝",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u680",
+   "name": "钟绿香",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u681",
+   "name": "钱林年",
+   "deptId": "d79",
+   "title": "验货包装"
+  },
+  {
+   "id": "u682",
+   "name": "钱根新",
+   "deptId": "d79",
+   "title": "胶边-兼职"
+  },
+  {
+   "id": "u683",
+   "name": "陈丽芳",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u684",
+   "name": "陈仕林",
+   "deptId": "d79",
+   "title": "发货"
+  },
+  {
+   "id": "u685",
+   "name": "陈君芳",
+   "deptId": "d79",
+   "title": "抽真空"
+  },
+  {
+   "id": "u686",
+   "name": "陈国栋",
+   "deptId": "d79",
+   "title": "发货"
+  },
+  {
+   "id": "u687",
+   "name": "陈增加",
+   "deptId": "d79",
+   "title": "验货包装"
+  },
+  {
+   "id": "u688",
+   "name": "陈成宏",
+   "deptId": "d79",
+   "title": "验货包装"
+  },
+  {
+   "id": "u689",
+   "name": "陈柏青",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u690",
+   "name": "陈江松",
+   "deptId": "d79",
+   "title": "组合工厂拣货"
+  },
+  {
+   "id": "u691",
+   "name": "陈禹哲",
+   "deptId": "d79",
+   "title": "验货包装"
+  },
+  {
+   "id": "u692",
+   "name": "陈绍会",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u693",
+   "name": "陈金泉",
+   "deptId": "d79",
+   "title": "胶边-兼职"
+  },
+  {
+   "id": "u694",
+   "name": "陈长春",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u695",
+   "name": "韦乾盛",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u696",
+   "name": "项晓磊",
+   "deptId": "d79",
+   "title": "验货包装"
+  },
+  {
+   "id": "u697",
+   "name": "颜文敏1",
+   "deptId": "d79",
+   "title": "验货包装"
+  },
+  {
+   "id": "u698",
+   "name": "颜玉平",
+   "deptId": "d79",
+   "title": "发货"
+  },
+  {
+   "id": "u699",
+   "name": "马安吉",
+   "deptId": "d79",
+   "title": "组合工厂拣货"
+  },
+  {
+   "id": "u700",
+   "name": "马昌嘉",
+   "deptId": "d79",
+   "title": "验货包装"
+  },
+  {
+   "id": "u701",
+   "name": "马豆",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u702",
+   "name": "魏威信",
+   "deptId": "d79",
+   "title": "理货"
+  },
+  {
+   "id": "u703",
+   "name": "魏建仕",
+   "deptId": "d79",
+   "title": "验货包装"
+  },
+  {
+   "id": "u704",
+   "name": "魏沙沙",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u705",
+   "name": "鲍辉煌",
+   "deptId": "d79",
+   "title": "理货"
+  },
+  {
+   "id": "u706",
+   "name": "黄丹阳",
+   "deptId": "d79",
+   "title": "理货"
+  },
+  {
+   "id": "u707",
+   "name": "黄建鹏",
+   "deptId": "d79",
+   "title": "验货包装"
+  },
+  {
+   "id": "u708",
+   "name": "黄晓琛",
+   "deptId": "d79",
+   "title": "验货包装"
+  },
+  {
+   "id": "u709",
+   "name": "黄淞",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u710",
+   "name": "黄艳1",
+   "deptId": "d79",
+   "title": "组合生产"
+  },
+  {
+   "id": "u711",
+   "name": "黄阳春",
+   "deptId": "d79",
+   "title": "验货包装"
+  },
+  {
+   "id": "u712",
+   "name": "刘卫平",
+   "deptId": "d80",
+   "title": "副总"
+  },
+  {
+   "id": "u713",
+   "name": "周桃花",
+   "deptId": "d80",
+   "title": "保洁"
+  },
+  {
+   "id": "u714",
+   "name": "周龙法",
+   "deptId": "d80",
+   "title": "门卫"
+  },
+  {
+   "id": "u715",
+   "name": "唐日辉",
+   "deptId": "d80",
+   "title": "行政人事主管"
+  },
+  {
+   "id": "u716",
+   "name": "薛慧芳",
+   "deptId": "d80",
+   "title": "副总"
+  },
+  {
+   "id": "u717",
+   "name": "余磊1",
+   "deptId": "d83",
+   "title": "SQE"
+  },
+  {
+   "id": "u718",
+   "name": "刘炜辰",
+   "deptId": "d83",
+   "title": "SQE"
+  },
+  {
+   "id": "u719",
+   "name": "刘砚松",
+   "deptId": "d83",
+   "title": "包装设计专员"
+  },
+  {
+   "id": "u720",
+   "name": "卞艳秋",
+   "deptId": "d83",
+   "title": "商务订单专员 "
+  },
+  {
+   "id": "u721",
+   "name": "唐德群",
+   "deptId": "d83",
+   "title": "商务订单专员"
+  },
+  {
+   "id": "u722",
+   "name": "楼微",
+   "deptId": "d83",
+   "title": "商务订单专员 "
+  },
+  {
+   "id": "u723",
+   "name": "段团",
+   "deptId": "d83",
+   "title": "商务订单专员"
+  },
+  {
+   "id": "u724",
+   "name": "胡安妮",
+   "deptId": "d83",
+   "title": "商务订单专员 "
+  },
+  {
+   "id": "u725",
+   "name": "谢康康",
+   "deptId": "d83",
+   "title": "包装设计专员"
+  },
+  {
+   "id": "u726",
+   "name": "郑荣荣1",
+   "deptId": "d83",
+   "title": "商务订单专员"
+  },
+  {
+   "id": "u727",
+   "name": "黄云江",
+   "deptId": "d83",
+   "title": "商务订单专员 "
+  },
+  {
+   "id": "u728",
+   "name": "黄佳欢",
+   "deptId": "d83",
+   "title": "SQE组长"
+  },
+  {
+   "id": "u729",
+   "name": "刘美婷",
+   "deptId": "d84",
+   "title": "人事专员"
+  },
+  {
+   "id": "u730",
+   "name": "彭笑引",
+   "deptId": "d84",
+   "title": "人事专员"
+  },
+  {
+   "id": "u731",
+   "name": "赵昕",
+   "deptId": "d85",
+   "title": "大件供应链经理"
+  },
+  {
+   "id": "u732",
+   "name": "吕永卓",
+   "deptId": "d86",
+   "title": "运营专员"
+  },
+  {
+   "id": "u733",
+   "name": "吴啟垚",
+   "deptId": "d86",
+   "title": "广告专员"
+  },
+  {
+   "id": "u734",
+   "name": "周迈雯",
+   "deptId": "d86",
+   "title": "运营组长—见习"
+  },
+  {
+   "id": "u735",
+   "name": "庞霖鸿",
+   "deptId": "d86",
+   "title": "运营专员"
+  },
+  {
+   "id": "u736",
+   "name": "徐涵月",
+   "deptId": "d86",
+   "title": "运营专员"
+  },
+  {
+   "id": "u737",
+   "name": "曾仰莹",
+   "deptId": "d86",
+   "title": "运营专员"
+  },
+  {
+   "id": "u738",
+   "name": "李权超",
+   "deptId": "d86",
+   "title": "运营主管"
+  },
+  {
+   "id": "u739",
+   "name": "毛康文",
+   "deptId": "d86",
+   "title": "广告专员"
+  },
+  {
+   "id": "u740",
+   "name": "熊思颖",
+   "deptId": "d86",
+   "title": "运营专员"
+  },
+  {
+   "id": "u741",
+   "name": "王燕1",
+   "deptId": "d86",
+   "title": "运营专员"
+  },
+  {
+   "id": "u742",
+   "name": "翁燕如",
+   "deptId": "d86",
+   "title": "运营专员"
+  },
+  {
+   "id": "u743",
+   "name": "苏锦萍",
+   "deptId": "d86",
+   "title": "运营专员"
+  },
+  {
+   "id": "u744",
+   "name": "褚枫叶",
+   "deptId": "d86",
+   "title": "运营专员"
+  },
+  {
+   "id": "u745",
+   "name": "许贞贞",
+   "deptId": "d86",
+   "title": "运营组长"
+  },
+  {
+   "id": "u746",
+   "name": "邹荟芳",
+   "deptId": "d86",
+   "title": "运营专员"
+  },
+  {
+   "id": "u747",
+   "name": "郭鹏",
+   "deptId": "d86",
+   "title": "运营专员"
+  },
+  {
+   "id": "u748",
+   "name": "钟舜妃",
+   "deptId": "d86",
+   "title": "广告专员"
+  },
+  {
+   "id": "u749",
+   "name": "麦小妹",
+   "deptId": "d86",
+   "title": "运营专员"
+  },
+  {
+   "id": "u750",
+   "name": "黄晓倩1",
+   "deptId": "d86",
+   "title": "运营专员"
+  },
+  {
+   "id": "u751",
+   "name": "黄炜涵",
+   "deptId": "d86",
+   "title": "运营专员"
+  },
+  {
+   "id": "u752",
+   "name": "陈靓",
+   "deptId": "d87",
+   "title": "开发设计专员"
+  },
+  {
+   "id": "u753",
+   "name": "代冰",
+   "deptId": "d88",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u754",
+   "name": "胡志婷",
+   "deptId": "d88",
+   "title": "产品调研开发员"
+  },
+  {
+   "id": "u755",
+   "name": "李彩虹",
+   "deptId": "d89",
+   "title": "运营专员"
+  },
+  {
+   "id": "u756",
+   "name": "赖晶晶",
+   "deptId": "d89",
+   "title": "运营专员"
+  },
+  {
+   "id": "u757",
+   "name": "伍俊",
+   "deptId": "d90",
+   "title": "小件精品美工"
+  },
+  {
+   "id": "u758",
+   "name": "何月娥",
+   "deptId": "d90",
+   "title": "摄影组长"
+  },
+  {
+   "id": "u759",
+   "name": "何汝卿",
+   "deptId": "d90",
+   "title": "小件精品美工"
+  },
+  {
+   "id": "u760",
+   "name": "何涛",
+   "deptId": "d90",
+   "title": "建模师"
+  },
+  {
+   "id": "u761",
+   "name": "余罩郡",
+   "deptId": "d90",
+   "title": "小件精品美工"
+  },
+  {
+   "id": "u762",
+   "name": "侯昉宇",
+   "deptId": "d90",
+   "title": "建模师"
+  },
+  {
+   "id": "u763",
+   "name": "刘德祥",
+   "deptId": "d90",
+   "title": "建模组长"
+  },
+  {
+   "id": "u764",
+   "name": "刘晓倩",
+   "deptId": "d90",
+   "title": "小件精品美工"
+  },
+  {
+   "id": "u765",
+   "name": "刘海燕",
+   "deptId": "d90",
+   "title": "小件精品美工"
+  },
+  {
+   "id": "u766",
+   "name": "姜雪蕊",
+   "deptId": "d90",
+   "title": "大件精品美工"
+  },
+  {
+   "id": "u767",
+   "name": "应帆",
+   "deptId": "d90",
+   "title": "大件精品美工"
+  },
+  {
+   "id": "u768",
+   "name": "方程",
+   "deptId": "d90",
+   "title": "AI视觉制作师"
+  },
+  {
+   "id": "u769",
+   "name": "李芳2",
+   "deptId": "d90",
+   "title": "小件精品美工"
+  },
+  {
+   "id": "u770",
+   "name": "李金泽",
+   "deptId": "d90",
+   "title": "AI视觉制作师"
+  },
+  {
+   "id": "u771",
+   "name": "武伟",
+   "deptId": "d90",
+   "title": "建模师"
+  },
+  {
+   "id": "u772",
+   "name": "汝林",
+   "deptId": "d90",
+   "title": "小件精品美工"
+  },
+  {
+   "id": "u773",
+   "name": "江晨",
+   "deptId": "d90",
+   "title": "美工主管"
+  },
+  {
+   "id": "u774",
+   "name": "汪情学",
+   "deptId": "d90",
+   "title": "AI视觉制作师"
+  },
+  {
+   "id": "u775",
+   "name": "潘肖琼",
+   "deptId": "d90",
+   "title": "建模师"
+  },
+  {
+   "id": "u776",
+   "name": "熊其虎",
+   "deptId": "d90",
+   "title": "小件精品美工"
+  },
+  {
+   "id": "u777",
+   "name": "王婷3",
+   "deptId": "d90",
+   "title": "小件精品美工"
+  },
+  {
+   "id": "u778",
+   "name": "王杰",
+   "deptId": "d90",
+   "title": "AI视觉制作师"
+  },
+  {
+   "id": "u779",
+   "name": "王梅",
+   "deptId": "d90",
+   "title": "小件精品美工"
+  },
+  {
+   "id": "u780",
+   "name": "王玲娜",
+   "deptId": "d90",
+   "title": "小件精品美工"
+  },
+  {
+   "id": "u781",
+   "name": "秦月萍",
+   "deptId": "d90",
+   "title": "建模师"
+  },
+  {
+   "id": "u782",
+   "name": "缪家耀",
+   "deptId": "d90",
+   "title": "建模师"
+  },
+  {
+   "id": "u783",
+   "name": "蒋亚芹",
+   "deptId": "d90",
+   "title": "摄影主管"
+  },
+  {
+   "id": "u784",
+   "name": "裴玲娟",
+   "deptId": "d90",
+   "title": "小件精品美工"
+  },
+  {
+   "id": "u785",
+   "name": "计旋",
+   "deptId": "d90",
+   "title": "小件精品美工"
+  },
+  {
+   "id": "u786",
+   "name": "许俊",
+   "deptId": "d90",
+   "title": "小件精品美工"
+  },
+  {
+   "id": "u787",
+   "name": "许美玲",
+   "deptId": "d90",
+   "title": "AI视觉制作师"
+  },
+  {
+   "id": "u788",
+   "name": "赵奕桦",
+   "deptId": "d90",
+   "title": "小件精品美工"
+  },
+  {
+   "id": "u789",
+   "name": "赵海涛",
+   "deptId": "d90",
+   "title": "摄影助理"
+  },
+  {
+   "id": "u790",
+   "name": "郭培",
+   "deptId": "d90",
+   "title": "AI视觉制作师"
+  },
+  {
+   "id": "u791",
+   "name": "钟少华",
+   "deptId": "d90",
+   "title": "美工组长"
+  },
+  {
+   "id": "u792",
+   "name": "陈艳1",
+   "deptId": "d90",
+   "title": "小件精品美工"
+  },
+  {
+   "id": "u793",
+   "name": "韩凯",
+   "deptId": "d90",
+   "title": "AI视觉制作师"
+  },
+  {
+   "id": "u794",
+   "name": "高利娟",
+   "deptId": "d90",
+   "title": "AI视觉制作师"
+  },
+  {
+   "id": "u795",
+   "name": "鲍合东",
+   "deptId": "d90",
+   "title": "AI视觉制作师"
+  },
+  {
+   "id": "u796",
+   "name": "黄莉1",
+   "deptId": "d90",
+   "title": "小件精品美工"
+  },
+  {
+   "id": "u797",
+   "name": "龚晓东",
+   "deptId": "d90",
+   "title": "小件精品美工"
+  }
+ ]
+}

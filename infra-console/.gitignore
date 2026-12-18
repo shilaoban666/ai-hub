@@ -1,0 +1,17 @@
+node_modules
+dist
+dist-preview
+*.local
+.DS_Store
+test-results
+playwright-report
+coverage
+logs
+perf-report.json
+.tmp
+.npm-cache
+_to_delete
+_backup_*
+.testdata
+deliverables
+_sync

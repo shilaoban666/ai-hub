@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="示例科技 · 钉钉 AI 知识库机器人助手" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>示例科技 · 钉钉 AI 知识库机器人助手</title>
+    <script>
+      // 首帧前确定主题与语言，避免暗色模式闪白
+      ;(function () {
+        try {
+          var raw = localStorage.getItem('fancyqube-app')
+          var s = raw ? JSON.parse(raw) : {}
+          var mode = s.themeMode || 'system'
+          var dark = mode === 'dark' || (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
+          document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light')
+          var loc = s.locale || ((navigator.language || 'zh-CN').toLowerCase().indexOf('zh') === 0 ? 'zh-CN' : 'en-US')
+          document.documentElement.setAttribute('lang', loc)
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'light')
+        }
+      })()
+    </script>
+    <style>
+      html, body { margin: 0; height: 100%; }
+      html[data-theme='light'] body { background: #f5f6f7; }
+      html[data-theme='dark'] body { background: #141414; }
+      .boot { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+      .boot i { width: 36px; height: 36px; border-radius: 50%; border: 3px solid rgba(0, 137, 255, 0.2);
+        border-top-color: #0089ff; animation: boot-spin 0.8s linear infinite; }
+      @keyframes boot-spin { to { transform: rotate(360deg); } }
+    </style>
+  </head>
+  <body>
+    <div id="app"><div class="boot"><i></i></div></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
