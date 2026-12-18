@@ -85,10 +85,12 @@ import ShellBrand from '@/components/ShellBrand.vue'
 import { useAgentOptions } from '@/composables/useAgentOptions'
 import { provideAgentOpenCall } from '@/composables/useAgentOpenCall'
 import { useAppStore } from '@/stores/app'
+import { useAuthStore } from '@/stores/auth'
 
 const route = useRoute()
 const router = useRouter()
 const appStore = useAppStore()
+const authStore = useAuthStore()
 const mobileViewport = window.matchMedia('(max-width: 900px)')
 const isMobileViewport = ref(mobileViewport.matches)
 const mobileSidebarOpen = ref(false)
@@ -145,12 +147,13 @@ const expertQuery = computed(() => ({
   agent: selectedAgentId.value,
   ...(route.query.session ? { session: route.query.session } : {}),
 }))
+// Each entry must match a child route of /workspace/agents/:id or /workspace/assistant.
 const expertMenus = computed(() => [
-  { key: 'channels', path: '/channels', label: '渠道配置', icon: Connection },
+  { key: 'open-call', path: '/open-call', label: '开放调用', icon: Connection },
   { key: 'statistics', path: '/statistics', label: '统计信息', icon: DataAnalysis },
 ])
+// Open calls are configured per expert agent; the default assistant has no such page.
 const assistantMenus = [
-  { key: 'channels', label: '渠道配置', icon: Connection },
   { key: 'statistics', label: '统计信息', icon: DataAnalysis },
 ]
 const agentItems = computed(() => selectedAgentId.value
@@ -172,7 +175,11 @@ const switchAgent = async id => {
 }
 onMounted(() => {
   mobileViewport.addEventListener('change', updateMobileViewport)
-  loadAgents()
+  if (authStore.isAuthenticated) {
+    loadAgents()
+  } else {
+    assistantLoading.value = false
+  }
 })
 onBeforeUnmount(() => mobileViewport.removeEventListener('change', updateMobileViewport))
 watch(() => route.path, () => {
@@ -186,9 +193,9 @@ const activeMenu = computed(() => {
   return route.path.split('/').pop()
 })
 const resources = [
-  { path: 'skills', label: '技能市场', icon: SkillIcon },
+  { path: 'skills', label: '技能', icon: SkillIcon },
   { path: 'connectors', label: '连接器', icon: Connection },
-  { path: 'prompts', label: '提示词库', icon: ChatDotSquare },
+  { path: 'prompts', label: '提示词', icon: ChatDotSquare },
 ]
 const resourceItems = computed(() => resources.map(({ path, ...resource }) => ({
   ...resource,

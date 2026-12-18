@@ -1,7 +1,7 @@
 <template>
   <section class="credit-usage">
     <div class="credit-heading">
-      <h2>我的用量 / 积分用量</h2>
+      <h2>我的用量</h2>
     </div>
     <div class="credit-filters">
       <el-segmented v-model="period" :options="periodOptions" @change="refresh" />
@@ -27,73 +27,74 @@
       <span>期间每日领取 <strong>{{ points(stats.daily_claim_points) }}</strong></span>
       <span>管理员增加 <strong>{{ points(stats.adjustment_added) }}</strong></span>
       <span>管理员扣减 <strong>{{ points(stats.adjustment_deducted) }}</strong></span>
-      <span>当前运行中 <strong>{{ stats.reserved_runs || 0 }}</strong></span>
-      <span>当前待结算 <strong>{{ stats.pending_runs || 0 }}</strong></span>
     </div>
 
     <div class="credit-charts" v-loading="loading">
       <section>
-        <div class="section-heading"><h3>积分趋势</h3><span><i class="legend consumed" />消耗 <i class="legend claimed" />领取</span></div>
+        <div class="section-heading"><h3>消耗与领取趋势</h3><span><i class="legend consumed" />消耗 <i class="legend claimed" />领取</span></div>
         <div v-show="hasTrend" ref="chartElement" class="trend-chart">
           <svg :viewBox="`0 0 ${chartWidth} 220`" role="img" aria-label="积分消耗与领取趋势">
             <g v-for="tick in [0, 1, 2, 3, 4]" :key="tick">
               <line x1="68" :y1="20 + tick * 40" :x2="chartWidth - 18" :y2="20 + tick * 40" stroke="#e5e7eb" />
               <text x="60" :y="24 + tick * 40" text-anchor="end" fill="#6b7280" font-size="11">{{ axisNumber(chartMax * (4 - tick) / 4) }}</text>
             </g>
-            <path :d="trendPath('consumed_points')" fill="none" stroke="#3476bb" stroke-width="2" />
-            <path :d="trendPath('claimed_points')" fill="none" stroke="#29906b" stroke-width="2" />
+            <template v-if="useSparseBars">
+              <g v-for="(bar, idx) in sparseBars" :key="idx">
+                <rect :x="bar.xConsumed" :y="bar.yConsumed" :width="bar.width" :height="bar.hConsumed" rx="3" fill="#3476bb" />
+                <rect :x="bar.xClaimed" :y="bar.yClaimed" :width="bar.width" :height="bar.hClaimed" rx="3" fill="#29906b" />
+              </g>
+            </template>
+            <template v-else>
+              <path :d="trendPath('consumed_points')" fill="none" stroke="#3476bb" stroke-width="2" />
+              <path :d="trendPath('claimed_points')" fill="none" stroke="#29906b" stroke-width="2" />
+            </template>
             <text x="68" y="208" fill="#6b7280" font-size="12">{{ shortTime(trend[0]?.bucket) }}</text>
             <text :x="chartWidth - 18" y="208" text-anchor="end" fill="#6b7280" font-size="12">{{ shortTime(trend.at(-1)?.bucket) }}</text>
           </svg>
         </div>
-        <el-empty v-if="!hasTrend" description="当前周期暂无积分变动" :image-size="64" />
+        <el-empty v-if="!hasTrend" description="当前周期暂无用量记录" :image-size="64" />
       </section>
       <section>
-        <div class="section-heading"><h3>模型消耗</h3><span>前 10 名</span></div>
+        <div class="section-heading"><h3>模型消耗分布</h3><span>前 10 名</span></div>
         <div v-for="model in data.models || []" :key="model.model_id ?? 'unknown'" class="model-row">
           <div><span>{{ model.model_name }}</span><strong>{{ points(model.consumed_points) }}</strong></div>
           <el-progress :percentage="ratio(model.consumed_points)" :show-text="false" :stroke-width="6" color="#3476bb" />
         </div>
-        <el-empty v-if="!data.models?.length" description="暂无已结算用量" :image-size="64" />
+        <el-empty v-if="!data.models?.length" description="暂无模型消耗记录" :image-size="64" />
       </section>
     </div>
 
-    <div class="credit-detail-heading" :class="{ 'has-settle-action': detailTab === 'runs' }">
+    <div class="credit-detail-heading">
       <el-tabs v-model="detailTab" @tab-change="resetTable">
-        <el-tab-pane label="消费明细" name="runs" />
-        <el-tab-pane label="收支流水" name="ledger" />
+        <el-tab-pane label="使用明细" name="runs" />
+        <el-tab-pane label="额度流水" name="ledger" />
       </el-tabs>
-      <CreditSettleAll v-if="detailTab === 'runs'" scope="personal" @settled="refresh" />
     </div>
     <div class="detail-filters">
-      <el-select v-if="detailTab === 'runs'" v-model="settlementStatus" aria-label="结算状态" class="status-select" @change="resetTable">
-        <el-option v-for="item in statuses" :key="item.value" :label="item.label" :value="item.value" />
-      </el-select>
       <el-select v-if="detailTab === 'ledger'" v-model="entryType" aria-label="流水类型" class="status-select" @change="resetTable">
         <el-option label="全部类型" value="all" />
         <el-option v-for="(label, value) in entryLabels" :key="value" :label="label" :value="value" />
       </el-select>
-      <span v-if="detailTab === 'runs'" class="muted">已结算按结算时间，未结算按发起时间 · 北京时间</span>
-      <span v-else class="muted">北京时间</span>
+      <span class="muted">北京时间</span>
     </div>
     <el-alert v-if="tableError" :title="tableError" type="error" :closable="false" show-icon />
-    <el-table v-if="detailTab === 'runs'" v-loading="tableLoading" :data="rows" row-key="run_id" empty-text="暂无消费记录">
+    <el-table v-if="detailTab === 'runs'" v-loading="tableLoading" :data="rows" row-key="run_id" empty-text="还没有使用记录，前往工作台对话后这里会展示每次消耗明细">
       <el-table-column label="时间" min-width="165"><template #default="{ row }">{{ time(row.recorded_at) }}</template></el-table-column>
-      <el-table-column prop="session_title" label="会话" min-width="160" show-overflow-tooltip />
-      <el-table-column prop="model_name" label="模型" min-width="130" show-overflow-tooltip />
-      <el-table-column label="实际消耗" align="right" width="115"><template #default="{ row }">{{ row.charged_points == null ? '无' : points(row.charged_points) }}</template></el-table-column>
-      <el-table-column label="计费方式" width="115"><template #default="{ row }">{{ row.billing_mode === 'realtime' ? '实时扣费' : '历史预占' }}</template></el-table-column>
-      <el-table-column label="结算状态" width="115"><template #default="{ row }"><el-tag :type="row.settlement_status === 'settled' ? 'success' : 'warning'" effect="plain">{{ statusLabel(row.settlement_status) }}</el-tag></template></el-table-column>
-      <el-table-column label="运行结果" width="100"><template #default="{ row }">{{ runLabels[row.status] || row.status }}</template></el-table-column>
-      <el-table-column label="操作" width="115" fixed="right"><template #default="{ row }"><CreditRunRecovery :row="row" scope="personal" @recovered="refresh" /></template></el-table-column>
+      <el-table-column prop="session_title" label="会话" min-width="180" show-overflow-tooltip>
+        <template #default="{ row }">{{ row.session_title?.trim() || '无' }}</template>
+      </el-table-column>
+      <el-table-column prop="model_name" label="模型" min-width="140" show-overflow-tooltip>
+        <template #default="{ row }">{{ row.model_name?.trim() || '无' }}</template>
+      </el-table-column>
+      <el-table-column label="消耗积分" align="right" width="120"><template #default="{ row }">{{ row.charged_points == null ? '无' : points(row.charged_points) }}</template></el-table-column>
+      <el-table-column label="结果" width="110"><template #default="{ row }">{{ runLabels[row.status] || row.status }}</template></el-table-column>
     </el-table>
-    <el-table v-else-if="detailTab === 'ledger'" v-loading="tableLoading" :data="rows" row-key="id" empty-text="暂无收支流水">
+    <el-table v-else-if="detailTab === 'ledger'" v-loading="tableLoading" :data="rows" row-key="id" empty-text="当前周期暂无额度变动记录">
       <el-table-column label="时间" min-width="165"><template #default="{ row }">{{ time(row.created_at) }}</template></el-table-column>
       <el-table-column label="类型" min-width="120"><template #default="{ row }">{{ entryLabels[row.entry_type] || row.entry_type }}</template></el-table-column>
       <el-table-column label="可用余额变动" align="right" min-width="130"><template #default="{ row }"><span :class="Number(row.amount) > 0 ? 'positive' : ''">{{ Number(row.amount) > 0 ? '+' : '' }}{{ points(row.amount) }}</span></template></el-table-column>
-      <el-table-column label="变动后可用" align="right" min-width="115"><template #default="{ row }">{{ points(row.available_after) }}</template></el-table-column>
-      <el-table-column label="变动后冻结" align="right" min-width="115"><template #default="{ row }">{{ points(row.reserved_after) }}</template></el-table-column>
-      <el-table-column label="备注" min-width="180" show-overflow-tooltip><template #default="{ row }">{{ row.entry_type === 'admin_adjustment' ? row.reason : (entryLabels[row.entry_type] || '无') }}</template></el-table-column>
+      <el-table-column label="变动后余额" align="right" min-width="120"><template #default="{ row }">{{ points(row.available_after) }}</template></el-table-column>
+      <el-table-column label="备注" min-width="180" show-overflow-tooltip><template #default="{ row }">{{ row.entry_type === 'admin_adjustment' ? (row.reason?.trim() || '无') : (entryLabels[row.entry_type] || '无') }}</template></el-table-column>
     </el-table>
     <div class="credit-pagination">
       <el-pagination v-model:current-page="page" :page-size="pageSize" :total="total" :pager-count="5"
@@ -137,13 +138,43 @@ const runLabels = { queued: '排队中', running: '运行中', unknown: '已失�
 const stats = computed(() => data.value.summary || {})
 const trend = computed(() => data.value.trend || [])
 const hasTrend = computed(() => trend.value.some(row => Number(row.consumed_points) || Number(row.claimed_points)))
-const chartMax = computed(() => Math.max(1, ...trend.value.map(row => Math.max(Number(row.consumed_points), Number(row.claimed_points)))))
+// Round the axis up to a tidy step (0/60/120/180/240 rather than 0/57.5/115/172.5/230).
+const niceStep = raw => {
+  const magnitude = 10 ** Math.floor(Math.log10(raw))
+  const factor = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find(f => f * magnitude >= raw)
+  return Math.max(1, factor * magnitude)
+}
+const chartMax = computed(() => {
+  const peak = Math.max(1, ...trend.value.map(row => Math.max(Number(row.consumed_points), Number(row.claimed_points))))
+  return niceStep(peak / 4) * 4
+})
+const nonZeroTrendCount = computed(() => trend.value.filter(row => Number(row.consumed_points) > 0 || Number(row.claimed_points) > 0).length)
+const useSparseBars = computed(() => trend.value.length <= 7 || nonZeroTrendCount.value <= 4)
+const sparseBars = computed(() => {
+  const rowsList = trend.value
+  if (!rowsList.length) return []
+  const plotW = Math.max(120, chartWidth.value - 86)
+  const slot = plotW / rowsList.length
+  const barW = Math.max(4, Math.min(18, slot * 0.34))
+  return rowsList.map((row, idx) => {
+    const cx = 68 + slot * (idx + 0.5)
+    const hConsumed = Math.max(Number(row.consumed_points) > 0 ? 3 : 0, (Number(row.consumed_points) / chartMax.value) * 160)
+    const hClaimed = Math.max(Number(row.claimed_points) > 0 ? 3 : 0, (Number(row.claimed_points) / chartMax.value) * 160)
+    return {
+      width: barW,
+      xConsumed: cx - barW - 1,
+      yConsumed: 180 - hConsumed,
+      hConsumed,
+      xClaimed: cx + 1,
+      yClaimed: 180 - hClaimed,
+      hClaimed,
+    }
+  })
+})
 const metrics = computed(() => [
+  { label: '当前可用余额', value: points(stats.value.available_balance) },
   { label: '期间消耗积分', value: points(stats.value.consumed_points) },
   { label: '期间领取积分', value: points(stats.value.claimed_points) },
-  { label: '当前可用积分', value: points(stats.value.available_balance) },
-  { label: '当前冻结积分', value: points(stats.value.reserved_balance) },
-  { label: '已结算运行', value: stats.value.run_count || 0 },
 ])
 const points = value => Number(value || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const axisNumber = value => Number(value).toLocaleString('zh-CN', { notation: 'compact', maximumFractionDigits: 2 })

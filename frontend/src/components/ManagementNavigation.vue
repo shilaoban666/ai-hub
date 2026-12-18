@@ -1,25 +1,41 @@
 <template>
   <div class="management-navigation" :class="{ compact: collapsed }" aria-label="管理导航">
-    <span class="nav-label">个人资源管理</span>
+    <template v-if="authStore.user?.is_superuser === true">
+      <el-menu :default-active="activeMenu" :collapse="collapsed" :collapse-transition="false" router @select="$emit('navigate')">
+        <el-menu-item index="/admin/setup">
+          <el-icon><Finished /></el-icon>
+          <template #title>开始使用</template>
+        </el-menu-item>
+      </el-menu>
+    </template>
+    <span class="nav-label">资源管理</span>
     <el-menu :default-active="activeMenu" :collapse="collapsed" :collapse-transition="false" router @select="$emit('navigate')">
-      <el-menu-item index="/admin/skills"><el-icon><SkillIcon /></el-icon><template #title>技能管理</template></el-menu-item>
-      <el-menu-item index="/admin/mcp"><el-icon><Connection /></el-icon><template #title>MCP 管理</template></el-menu-item>
-      <el-menu-item index="/admin/prompt-templates"><el-icon><ChatDotSquare /></el-icon><template #title>提示词管理</template></el-menu-item>
-      <el-menu-item index="/admin/agents"><el-icon><ExpertIcon /></el-icon><template #title>自定义 Agent</template></el-menu-item>
-      <el-menu-item index="/admin/models"><el-icon><Box /></el-icon><template #title>自定义模型</template></el-menu-item>
-      <el-menu-item index="/admin/knowledge"><el-icon><Collection /></el-icon><template #title>知识库管理</template></el-menu-item>
+      <el-menu-item index="/admin/skills"><el-icon><SkillIcon /></el-icon><template #title>技能</template></el-menu-item>
+      <el-menu-item index="/admin/mcp"><el-icon><Connection /></el-icon><template #title>连接器</template></el-menu-item>
+      <el-menu-item index="/admin/prompt-templates"><el-icon><ChatDotSquare /></el-icon><template #title>提示词</template></el-menu-item>
+      <el-menu-item index="/admin/agents"><el-icon><ExpertIcon /></el-icon><template #title>智能体</template></el-menu-item>
+      <el-menu-item index="/admin/models"><el-icon><Box /></el-icon><template #title>模型管理</template></el-menu-item>
+      <el-menu-item index="/admin/knowledge"><el-icon><Collection /></el-icon><template #title>知识库</template></el-menu-item>
     </el-menu>
-    <span class="nav-label">统计与看板</span>
+    <template v-if="authStore.user?.is_superuser === true">
+      <span class="nav-label">AI Infra</span>
+      <el-menu :default-active="activeMenu" :collapse="collapsed" :collapse-transition="false" router @select="$emit('navigate')">
+        <el-menu-item index="/admin/infra/overview"><el-icon><Odometer /></el-icon><template #title>运行总览</template></el-menu-item>
+        <el-menu-item index="/admin/infra/gateway"><el-icon><Guide /></el-icon><template #title>模型网关</template></el-menu-item>
+        <el-menu-item index="/admin/infra/traces"><el-icon><DataLine /></el-icon><template #title>调用追踪</template></el-menu-item>
+        <el-menu-item index="/admin/infra/health"><el-icon><FirstAidKit /></el-icon><template #title>健康与安全</template></el-menu-item>
+      </el-menu>
+    </template>
+    <span class="nav-label">用量与反馈</span>
     <el-menu :default-active="activeMenu" :default-openeds="defaultOpeneds" :collapse="collapsed" :collapse-transition="false" router @select="$emit('navigate')">
-      <el-sub-menu index="/admin/dashboard/personal">
-        <template #title><el-icon><TrendCharts /></el-icon><span>我的用量</span></template>
-        <el-menu-item index="/admin/dashboard/personal/credit-usage">积分用量</el-menu-item>
-        <el-menu-item index="/admin/dashboard/personal/token-usage"><span class="usage-menu-label">Token 用量（sub2api）</span></el-menu-item>
-      </el-sub-menu>
+      <el-menu-item index="/admin/dashboard/personal/credit-usage">
+        <el-icon><TrendCharts /></el-icon>
+        <template #title>我的用量</template>
+      </el-menu-item>
       <el-sub-menu v-if="authStore.user?.is_superuser === true" index="/admin/dashboard/summary/usage">
         <template #title><el-icon><TrendCharts /></el-icon><span>全局用量</span></template>
         <el-menu-item index="/admin/dashboard/summary/credit-usage">积分用量</el-menu-item>
-        <el-menu-item index="/admin/dashboard/summary/token-usage"><span class="usage-menu-label">Token 用量（sub2api）</span></el-menu-item>
+        <el-menu-item index="/admin/dashboard/summary/token-usage"><span class="usage-menu-label">外部令牌用量</span></el-menu-item>
         <el-menu-item index="/admin/dashboard/summary/knowledge-usage">知识库调用用量</el-menu-item>
       </el-sub-menu>
       <el-menu-item v-if="authStore.user?.is_superuser !== true && knowledgeAccess.can_view_usage" index="/admin/dashboard/summary/knowledge-usage">
@@ -36,10 +52,10 @@
       <el-menu-item index="/admin/users"><el-icon><Lock /></el-icon><template #title>用户管理</template></el-menu-item>
       <el-sub-menu index="/admin/system">
         <template #title><el-icon><Setting /></el-icon><span>系统设置</span></template>
-        <el-menu-item index="/admin/global-settings">全局设置</el-menu-item>
-        <el-menu-item index="/admin/knowledge-settings">知识库设置</el-menu-item>
-        <el-menu-item index="/admin/assistant-settings">智能体设置</el-menu-item>
         <el-menu-item index="/admin/workbench-settings">默认助手设置</el-menu-item>
+        <el-menu-item index="/admin/assistant-settings">运行与计费设置</el-menu-item>
+        <el-menu-item index="/admin/knowledge-settings">知识库设置</el-menu-item>
+        <el-menu-item index="/admin/global-settings">全局设置</el-menu-item>
       </el-sub-menu>
     </el-menu>
   </div>
@@ -47,7 +63,7 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import { Box, ChatDotSquare, Collection, Connection, DataAnalysis, Key, Lock, Setting, SetUp, TrendCharts } from '@element-plus/icons-vue'
+import { Box, ChatDotSquare, Collection, Connection, DataLine, Finished, FirstAidKit, Guide, Lock, Odometer, Setting, TrendCharts } from '@element-plus/icons-vue'
 import { useAuthStore } from '@/stores/auth'
 import { knowledgeApi } from '@/api/knowledge'
 import ExpertIcon from '@/components/icons/ExpertIcon.vue'

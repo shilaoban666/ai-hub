@@ -672,6 +672,13 @@ class SaveMessagesRequest(BaseModel):
     messages: List[SavedMessageInput] = Field(default_factory=list, max_length=100)
 
 
+class PageContext(BaseModel):
+    """Business page the embedded assistant was opened from (see docs/fancyqube-embed-trial.md)."""
+
+    url: Optional[str] = Field(default=None, max_length=2000)
+    title: Optional[str] = Field(default=None, max_length=300)
+
+
 class AgentMessageRequest(BaseModel):
     model_config = {"protected_namespaces": ()}
 
@@ -685,6 +692,7 @@ class AgentMessageRequest(BaseModel):
         max_length=20,
     )
     permission_mode: Optional[Literal["acceptEdits", "default"]] = None
+    page_context: Optional[PageContext] = None  # only sent by the embedded assistant
 
 
 class RuntimeInstanceResponse(BaseModel):

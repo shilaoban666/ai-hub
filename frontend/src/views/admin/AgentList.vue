@@ -1,7 +1,7 @@
 <template>
   <div class="agent-list">
     <div class="header">
-      <h2>自定义 Agent</h2>
+      <h2>智能体</h2>
       <div class="header-actions">
         <el-input
           v-model="searchKeyword"
@@ -16,7 +16,7 @@
         </el-input>
         <el-button type="primary" @click="handleCreate">
           <el-icon><Plus /></el-icon>
-          新建自定义 Agent
+          新建智能体
         </el-button>
         <!-- 暂时隐藏自定义 Agent 共享入口。 -->
         <el-button v-if="false" plain @click="openSharedAgents">共享 Agent</el-button>
@@ -94,7 +94,9 @@
       </el-card>
     </div>
 
-    <el-empty v-if="!loading && agents.length === 0" description="暂无自定义 Agent，点击右上角新建" />
+    <el-empty v-if="!loading && agents.length === 0" description="还没有智能体：组合特定模型、提示词、技能与连接器，创建面向具体业务场景的专属助手">
+      <el-button type="primary" @click="handleCreate">新建智能体</el-button>
+    </el-empty>
 
     <div class="pagination-container" v-if="!loading && total > pageSize">
       <el-pagination

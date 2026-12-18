@@ -22,6 +22,8 @@ from credit_billing import (
     metered_run_snapshot,
 )
 from database import settings
+from gateway_telemetry import GatewayProbe, enforce_policy
+from lightweight_chat import apply_anthropic_prompt_cache
 from runtime_errors import safe_error_detail
 
 
@@ -48,10 +50,27 @@ async def _validate_resolved_addresses(url: str) -> None:
         )
     except socket.gaierror as exc:
         raise CreditBillingError("平台模型域名解析失败", "UPSTREAM_DNS_FAILED") from exc
+    allowed = _allowed_upstream_networks()
     for info in infos:
         ip = ipaddress.ip_address(info[4][0])
-        if not ip.is_global:
-            raise CreditBillingError("平台模型地址解析到非公网 IP", "UPSTREAM_ADDRESS_REJECTED")
+        if not ip.is_global and not any(ip in network for network in allowed):
+            raise CreditBillingError(
+                f"平台模型地址 {parsed.hostname} 解析到非公网 IP {ip}。如果本机代理使用 fake-ip 模式，"
+                "可在 .env 的 MODEL_GATEWAY_ALLOWED_UPSTREAM_NETWORKS 中放行该网段",
+                "UPSTREAM_ADDRESS_REJECTED",
+            )
+
+
+def _allowed_upstream_networks() -> list:
+    networks = []
+    for item in (settings.model_gateway_allowed_upstream_networks or "").split(","):
+        item = item.strip()
+        if item:
+            try:
+                networks.append(ipaddress.ip_network(item, strict=False))
+            except ValueError:
+                pass
+    return networks
 
 
 def _credential_from_request(request: Request) -> str:
@@ -111,6 +130,7 @@ def _merge_usage(total: dict, value: dict | None) -> None:
 
 def _bounded_body(body: dict, context: dict) -> bytes:
     body["model"] = context["model_name"]
+    apply_anthropic_prompt_cache(body)
     if context.get("billing_mode") == "realtime":
         return json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     pricing = context["pricing"]
@@ -129,6 +149,10 @@ def _bounded_body(body: dict, context: dict) -> bytes:
 
 
 def _error_status(exc: CreditBillingError) -> int:
+    if exc.code == "MODEL_RATE_LIMITED":
+        return 429
+    if exc.code == "MODEL_PAUSED":
+        return 503
     if "BUDGET" in exc.code or "CREDIT" in exc.code:
         return 402
     if exc.code in {"CONCURRENT_MODEL_REQUEST", "RUN_TERMINATED"}:
@@ -187,8 +211,34 @@ async def _while_funded(awaitable, context):
         await asyncio.gather(task, return_exceptions=True)
 
 
+def _error_code_from(response: Response) -> str:
+    try:
+        payload = json.loads(bytes(response.body))
+        code = (payload.get("error") or {}).get("type")
+        if code:
+            return str(code).upper()[:100]
+    except Exception:
+        pass
+    return f"HTTP_{response.status_code}"
+
+
 @router.post("/v1/messages")
 async def anthropic_messages(request: Request):
+    probe = GatewayProbe()
+    try:
+        response = await _anthropic_messages(request, probe)
+    except asyncio.CancelledError:
+        await asyncio.shield(probe.finish(cancelled=True))
+        raise
+    if not probe.deferred:
+        probe.http_status = response.status_code
+        if response.status_code >= 400 and not probe.error_code:
+            probe.error_code = _error_code_from(response)
+        await probe.finish()
+    return response
+
+
+async def _anthropic_messages(request: Request, probe: GatewayProbe):
     try:
         raw_token = _credential_from_request(request)
         raw_body = await request.body()
@@ -200,9 +250,12 @@ async def anthropic_messages(request: Request):
             raise CreditBillingError("模型请求不是有效 JSON", "INVALID_MODEL_REQUEST") from exc
         if not isinstance(body, dict):
             raise CreditBillingError("模型请求不是 JSON 对象", "INVALID_MODEL_REQUEST")
+        probe.stream = bool(body.get("stream"))
         context = await _run_sync_atomic(begin_gateway_request, raw_token, raw_body)
+        probe.attach(context)
         if context["api_protocol"] != "anthropic-messages":
             raise CreditBillingError("平台模型协议与 Anthropic 网关不兼容", "MODEL_PROTOCOL_MISMATCH")
+        await enforce_policy(context)
         bounded_body = _bounded_body(body, context)
         upstream_url = _upstream_messages_url(context["api_base_url"])
         await _validate_resolved_addresses(upstream_url)
@@ -260,8 +313,11 @@ async def anthropic_messages(request: Request):
             context,
             usage_unknown=not isinstance(exc, (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout)),
         )
+        probe.error_code = _connection_error(exc).code
         return _gateway_error(_connection_error(exc), 504 if isinstance(exc, httpx.TimeoutException) else 502)
 
+    probe.upstream_sent = True
+    probe.http_status = upstream.status_code
     response_headers = {
         key: value
         for key, value in upstream.headers.items()
@@ -294,6 +350,8 @@ async def anthropic_messages(request: Request):
         if upstream.status_code >= 400:
             content = _upstream_error_content(content, upstream.status_code, request_id)
         await _run_sync_atomic(finish_gateway_request, context, usage, raw_usage)
+        probe.usage = usage
+        probe.provider_request_id = request_id
         if context.get("billing_mode") == "realtime":
             snapshot = await asyncio.to_thread(metered_run_snapshot, context["run_id"])
             if snapshot and snapshot["error_code"]:
@@ -326,6 +384,8 @@ async def anthropic_messages(request: Request):
             except json.JSONDecodeError:
                 return
             event_type = event.get("type")
+            if event_type == "content_block_delta":
+                probe.mark_first_token()
             if event_type == "error":
                 error = event.get("error") or {}
                 if not isinstance(error, dict):
@@ -372,10 +432,12 @@ async def anthropic_messages(request: Request):
                 # start subagents or cancel its stream after this chunk.
                 yield chunk
         except CreditBillingError as exc:
+            probe.error_code = exc.code
             event = {"type": "error", "error": {"type": exc.code.lower(), "message": str(exc)}}
             yield ("event: error\ndata: " + json.dumps(event, ensure_ascii=False) + "\n\n").encode()
         except httpx.HTTPError as exc:
             error = _connection_error(exc, provider_request_id)
+            probe.error_code = error.code
             event = {"type": "error", "error": {"type": error.code.lower(), "message": str(error)}}
             yield ("event: error\ndata: " + json.dumps(event, ensure_ascii=False) + "\n\n").encode()
         finally:
@@ -387,7 +449,14 @@ async def anthropic_messages(request: Request):
                                        terminal=True, usage_unknown=not complete)
             else:
                 await _run_sync_atomic(finish_gateway_request, context, usage, raw)
+            probe.usage = usage
+            probe.provider_request_id = provider_request_id
+            try:
+                await probe.finish(cancelled=not complete and not probe.error_code)
+            except BaseException:  # pragma: no cover - never let telemetry mask a stream outcome
+                pass
 
+    probe.deferred = True
     return StreamingResponse(
         stream_body(),
         status_code=upstream.status_code,

@@ -1,6 +1,6 @@
 <template>
-  <section v-if="files.length" class="chat-artifacts" aria-label="产物">
-    <header class="artifact-heading"><el-icon><Files /></el-icon><span>产物</span><span>{{ files.length }} 个</span></header>
+  <section v-if="files.length" class="chat-artifacts" aria-label="生成的文件">
+    <header class="artifact-heading"><el-icon><Files /></el-icon><span>生成的文件</span><span>{{ files.length }} 个</span></header>
     <ul class="artifact-list">
       <li v-for="file in visibleFiles" :key="file.path" class="artifact-row">
         <el-icon class="artifact-file-icon"><Document /></el-icon>

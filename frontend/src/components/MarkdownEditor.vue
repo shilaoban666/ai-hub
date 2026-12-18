@@ -1,5 +1,5 @@
 <template>
-  <MdEditor v-bind="$attrs" class="hub-markdown-editor" :model-value="modelValue"
+  <MdEditor v-bind="$attrs" class="hub-markdown-editor" :model-value="modelValue ?? ''"
     language="zh-CN" :toolbars="toolbars" :preview="wideScreen" show-code-row-number
     @update:model-value="$emit('update:modelValue', $event)" />
 </template>
@@ -10,7 +10,8 @@ import { MdEditor } from 'md-editor-v3'
 import 'md-editor-v3/lib/style.css'
 
 defineOptions({ inheritAttrs: false })
-const props = defineProps({ modelValue: { type: String, default: '' }, mediaTools: Boolean })
+// The API returns null for an empty text; md-editor-v3 crashes on null, so it is shown as ''.
+const props = defineProps({ modelValue: { type: [String, null], default: '' }, mediaTools: Boolean })
 defineEmits(['update:modelValue'])
 const screenQuery = window.matchMedia('(min-width: 1024px)')
 const wideScreen = ref(screenQuery.matches)

@@ -5,11 +5,17 @@ export const enterpriseApi = {
   getAgentSettings() { return request.get('/admin/agent-settings') },
   saveAgentSettings(data) { return request.put('/admin/agent-settings/draft', data) },
   publishAgentSettings(data) { return request.post('/admin/agent-settings/publish', data) },
+  discardAgentSettingsDraft() { return request.delete('/admin/agent-settings/draft') },
+  getModelPresets() { return request.get('/model-presets') },
+  testPlatformModel(data) { return request.post('/admin/platform-models/test', data, { timeout: 20000 }) },
+  testPersonalModel(data) { return request.post('/models/test', data, { timeout: 20000 }) },
+  getFormPrerequisites() { return request.get('/admin/form-prerequisites') },
   getAgentRuntimeSettings() { return request.get('/agent-settings/runtime') },
   getWorkbenchSettings() { return request.get('/admin/workbench-settings') },
   getWorkbenchSettingsHistory(params) { return request.get('/admin/workbench-settings/history', { params }) },
   saveWorkbenchSettings(data) { return request.put('/admin/workbench-settings/draft', data) },
   publishWorkbenchSettings(data) { return request.post('/admin/workbench-settings/publish', data) },
+  discardWorkbenchDraft() { return request.delete('/admin/workbench-settings/draft') },
   bootstrap({ signal } = {}) {
     return request.post('/bootstrap', null, {
       timeout: Math.max(config.apiTimeout, 30000),

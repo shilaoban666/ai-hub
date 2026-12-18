@@ -1,7 +1,7 @@
 <template>
   <div class="mcp-list">
     <div class="header">
-      <h2>MCP 管理</h2>
+      <h2>连接器</h2>
       <div class="header-actions">
         <el-input
           v-model="searchKeyword"
@@ -16,7 +16,7 @@
         </el-input>
         <el-button type="primary" @click="handleCreate">
           <el-icon><Plus /></el-icon>
-          新建 MCP 服务
+          新建连接器
         </el-button>
       </div>
     </div>
@@ -121,7 +121,9 @@
       </el-col>
     </el-row>
 
-    <el-empty v-if="!loading && mcps.length === 0" description="暂无数据" />
+    <el-empty v-if="!loading && mcps.length === 0" description="还没有连接器：接入外部 API 或工具服务后，智能体即可查询实时数据与执行操作">
+      <el-button type="primary" @click="handleCreate">新建连接器</el-button>
+    </el-empty>
 
     <div class="pagination-container" v-if="!loading && mcps.length > 0">
       <el-pagination

@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { ElMessage } from 'element-plus'
 import { useAuthStore } from '@/stores/auth'
 import AdminLayout from '@/components/AdminLayout.vue'
 import PublicLayout from '@/components/PublicLayout.vue'
@@ -22,12 +23,11 @@ const routes = [
     children: [
       {
         path: '',
-        redirect: '/home'
+        redirect: '/workspace/chat'
       },
       {
         path: 'home',
-        name: 'PublicHome',
-        component: () => import('@/views/public/PublicHome.vue')
+        redirect: '/workspace/chat'
       },
       {
         path: 'skills',
@@ -71,6 +71,7 @@ const routes = [
       {
         path: 'chat',
         name: 'WorkspaceChat',
+        meta: { requiresAuth: false },
         component: () => import('@/views/admin/ChatBootstrap.vue'),
       },
       {
@@ -246,6 +247,12 @@ const routes = [
       },
       // 系统管理
       {
+        path: 'setup',
+        name: 'AdminSetupChecklist',
+        component: () => import('@/views/admin/SetupChecklist.vue'),
+        meta: { requiresSuperuser: true }
+      },
+      {
         path: 'global-settings',
         name: 'AdminGlobalSettings',
         component: () => import('@/views/admin/GlobalSettings.vue'),
@@ -283,8 +290,27 @@ const routes = [
         path: 'knowledge',
         name: 'AdminKnowledgeManagement',
         component: () => import('@/views/admin/KnowledgeManagement.vue')
+      },
+      // AI Infra 控制面
+      {
+        path: 'infra',
+        component: () => import('@/views/admin/infra/InfraLayout.vue'),
+        redirect: '/admin/infra/overview',
+        meta: { requiresSuperuser: true },
+        children: [
+          { path: 'overview', name: 'InfraOverview', component: () => import('@/views/admin/infra/InfraOverview.vue') },
+          { path: 'gateway', name: 'InfraGateway', component: () => import('@/views/admin/infra/InfraGateway.vue') },
+          { path: 'traces', name: 'InfraTraces', component: () => import('@/views/admin/infra/InfraTraces.vue') },
+          { path: 'health', name: 'InfraHealth', component: () => import('@/views/admin/infra/InfraHealth.vue') },
+        ],
       }
     ]
+  },
+  // Any address that matches nothing above gets a page that says so, never a blank screen.
+  {
+    path: '/:pathMatch(.*)*',
+    name: 'NotFound',
+    component: () => import('@/views/NotFound.vue')
   }
 ]
 
@@ -310,6 +336,15 @@ router.beforeEach(async (to, from, next) => {
     return
   }
 
+  // 已登录但尚未加载用户资料时提前拉取，确保工作台与后台账号名完全一致 (T22)
+  if (authStore.isAuthenticated && !authStore.user && to.path !== '/login') {
+    try {
+      await authStore.fetchUserInfo()
+    } catch (error) {
+      console.error('获取用户信息失败:', error)
+    }
+  }
+
   // 如果路由需要认证
   if (to.meta.requiresAuth) {
     if (!authStore.isAuthenticated) {
@@ -333,7 +368,9 @@ router.beforeEach(async (to, from, next) => {
     }
 
     if (to.meta.requiresSuperuser && authStore.user?.is_superuser !== true) {
-      next('/admin/dashboard/personal/token-usage')
+      // Say why instead of silently landing somewhere else; "我的用量" works for every user.
+      ElMessage.warning('这个页面只有管理员可以查看')
+      next(from.matched.length ? false : '/admin/dashboard/personal/credit-usage')
       return
     }
 

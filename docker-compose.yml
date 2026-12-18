@@ -1,0 +1,74 @@
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - aihub_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  claude-runtime:
+    build:
+      context: ./backend/runtime_images/claude
+      dockerfile: Dockerfile
+    image: ${CLAUDE_CODE_CONTAINER_IMAGE:-aihub/claude-runtime:latest}
+    profiles: ["runtime"]
+    command: ["echo", "aihub/claude-runtime image built"]
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+    ports:
+      - "${AIHUB_BACKEND_PORT:-15174}:15174"
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////app/data/aihub.db}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-aihub-docker-change-me-please}
+      AGENT_CREDENTIAL_ENCRYPTION_KEY: ${AGENT_CREDENTIAL_ENCRYPTION_KEY:-}
+      CLAUDE_CODE_SANDBOX_TYPE: ${CLAUDE_CODE_SANDBOX_TYPE:-container}
+      CLAUDE_CODE_CONTAINER_IMAGE: ${CLAUDE_CODE_CONTAINER_IMAGE:-aihub/claude-runtime:latest}
+      MODEL_GATEWAY_BASE_URL: http://127.0.0.1:15174/api/model-gateway
+      MODEL_GATEWAY_CONTAINER_BASE_URL: http://host.docker.internal:15174/api/model-gateway
+      MODEL_GATEWAY_ALLOWED_UPSTREAM_NETWORKS: ${MODEL_GATEWAY_ALLOWED_UPSTREAM_NETWORKS:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:15173,http://127.0.0.1:15173}
+      USER_WORKSPACE_ROOT: /app/data/user_workspaces
+      AGENT_WORKSPACE_ROOT: /app/data/agent_workspaces
+    volumes:
+      - aihub_backend_data:/app/data
+      - ./backend/skills:/app/skills
+      - ./backend/uploads:/app/uploads
+      - ./backend/releases:/app/releases
+      - /var/run/docker.sock:/var/run/docker.sock
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:15174/')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${AIHUB_FRONTEND_PORT:-15173}:80"
+
+volumes:
+  aihub_redis_data:
+  aihub_backend_data:

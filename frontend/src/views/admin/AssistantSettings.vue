@@ -2,47 +2,73 @@
   <div class="settings-page" v-loading="loading">
     <div class="page-heading">
       <div>
-        <h1>智能体设置</h1>
+        <h1>运行与计费设置</h1>
         <p class="settings-status">
           <span v-if="!settingsLoaded">设置尚未加载</span>
-          <span v-else-if="published">当前已生效 v{{ published.version }} · {{ formatTime(published.published_at) }}</span>
-          <span v-else>尚未生效</span>
-          <el-tag v-if="draft" size="small" type="warning" effect="plain">草稿 v{{ draft.version }} 待生效</el-tag>
+          <span v-else-if="published">当前已发布 v{{ published.version }} · {{ formatTime(published.published_at) }}</span>
+          <span v-else>尚未发布</span>
+          <el-tag v-if="draft" size="small" type="warning" effect="plain">草稿 v{{ draft.version }} 待发布</el-tag>
           <el-tag v-if="isDirty" size="small" type="info" effect="plain">有未保存修改</el-tag>
         </p>
       </div>
       <div class="heading-actions">
-        <el-button :icon="Refresh" :disabled="loading || saving || publishing || modelSaving" @click="load">刷新</el-button>
+        <el-button :icon="Refresh" :disabled="loading || saving || publishing || discarding || modelSaving" @click="load">刷新</el-button>
+        <el-button
+          v-if="draft"
+          :loading="discarding"
+          :disabled="loading || saving || publishing || modelSaving"
+          @click="discardDraft"
+        >
+          放弃草稿
+        </el-button>
         <el-button
           type="primary"
           :icon="Promotion"
           :loading="publishing"
-          :disabled="!canPublish || saving || publishing || modelSaving"
+          :disabled="!canPublish || saving || publishing || discarding || modelSaving"
           @click="publish"
         >
-          保存并生效
+          发布
         </el-button>
       </div>
     </div>
 
     <el-alert v-if="loadError" :title="loadError" type="error" :closable="false" show-icon />
+    <el-alert
+      v-if="prerequisites && !prerequisites.sandbox_ready"
+      :title="prerequisites.sandbox_message"
+      type="error"
+      :closable="false"
+      show-icon
+      class="pricing-alert"
+    />
+    <el-alert
+      v-if="draft"
+      type="warning"
+      :closable="false"
+      show-icon
+      class="pricing-alert"
+      :title="`草稿 v${draft.version} 尚未发布，确认改动无误后点击右上角「发布」，或点击「放弃草稿」恢复为已发布版本。`"
+    />
     <el-tabs v-model="activeTab" class="settings-tabs">
-      <el-tab-pane label="Runtime 设置" name="runtime">
+      <el-tab-pane label="运行设置" name="runtime">
         <el-form :model="form" :disabled="!settingsLoaded || saving || publishing" label-position="top" class="settings-form">
           <section class="assistant-section" aria-labelledby="assistant-runtime-heading">
-            <p class="runtime-scope-hint">以下配置统一应用于 AI 工作台、自定义 Agent 和消息渠道。</p>
+            <p class="runtime-scope-hint">以下配置统一应用于工作台默认助手、自定义智能体和消息渠道。</p>
             <div class="form-grid">
-              <el-form-item label="Runtime">
+              <el-form-item label="运行引擎">
                 <el-segmented v-model="form.runtime_type" :options="runtimeOptions" />
+                <div class="setting-hint">决定智能体执行工具调用和文件操作所用的底层引擎</div>
               </el-form-item>
               <el-form-item label="推理强度">
                 <el-select v-model="form.thinking_level">
                   <el-option v-for="option in thinkingLevelOptions" :key="option.value" :label="option.label" :value="option.value" />
                 </el-select>
-                <div class="setting-hint">实际档位仍受所选模型能力限制</div>
+                <div class="setting-hint">档位越高思考越深入但耗时更长；实际生效仍受所选模型支持限制</div>
               </el-form-item>
               <el-form-item label="最大轮次">
                 <el-input-number v-model="form.max_turns" :min="1" :max="200" />
+                <div class="setting-hint">单次提问允许智能体连续调用工具的最多步数，防止死循环</div>
               </el-form-item>
               <el-form-item label="推理过程显示">
                 <el-segmented v-model="form.reasoning_visibility" :options="reasoningVisibilityOptions" />
@@ -50,14 +76,16 @@
               </el-form-item>
               <el-form-item label="超时（秒）">
                 <el-input-number v-model="form.timeout_seconds" :min="60" :max="3600" :step="60" />
+                <div class="setting-hint">单次运行超过该时长后自动中止并释放资源</div>
               </el-form-item>
               <el-form-item label="单用户并发运行数">
                 <el-input-number v-model="form.max_concurrent_runs" :min="1" :max="20" />
+                <div class="setting-hint">同一用户同时可执行的对话任务上限，避免单个用户占满算力</div>
               </el-form-item>
             </div>
           </section>
 
-          <el-button type="primary" :icon="DocumentChecked" :loading="saving" :disabled="!isDirty || loading || publishing || modelSaving" @click="saveDraft">保存草稿</el-button>
+          <el-button plain :icon="DocumentChecked" :loading="saving" :disabled="!isDirty || loading || publishing || modelSaving" @click="saveDraft">存为草稿</el-button>
         </el-form>
       </el-tab-pane>
 
@@ -85,8 +113,8 @@
               <el-input v-model="form.claim_timezone" maxlength="50" />
             </el-form-item>
           </div>
-          <el-button type="primary" :icon="DocumentChecked" :loading="saving" :disabled="!isDirty || loading || publishing || modelSaving" @click="saveDraft">
-            保存草稿
+          <el-button plain :icon="DocumentChecked" :loading="saving" :disabled="!isDirty || loading || publishing || modelSaving" @click="saveDraft">
+            存为草稿
           </el-button>
         </el-form>
       </el-tab-pane>
@@ -96,8 +124,16 @@
       </el-tab-pane>
 
       <el-tab-pane label="平台模型" name="models">
+        <el-alert
+          v-if="prerequisites && !prerequisites.credential_key_ready"
+          :title="prerequisites.credential_key_message"
+          type="error"
+          :closable="false"
+          show-icon
+          class="pricing-alert"
+        />
         <div class="table-toolbar">
-          <el-button type="primary" :icon="Plus" @click="openModelDialog()">新增平台模型</el-button>
+          <el-button type="primary" :icon="Plus" :disabled="prerequisites && !prerequisites.credential_key_ready" @click="openModelDialog()">新增平台模型</el-button>
         </div>
         <el-table :data="models" border>
           <el-table-column label="模型" min-width="180"><template #default="{ row }">{{ row.name?.trim() || '无' }}</template></el-table-column>
@@ -127,13 +163,45 @@
     </el-tabs>
 
     <el-dialog v-model="modelDialogVisible" :title="modelForm.id ? '编辑平台模型' : '新增平台模型'" width="680px">
+      <el-alert
+        v-if="prerequisites && !prerequisites.credential_key_ready"
+        :title="prerequisites.credential_key_message"
+        type="error"
+        :closable="false"
+        show-icon
+        class="pricing-alert"
+      />
+      <div v-if="modelPresets.length" class="preset-bar">
+        <span class="preset-label">快速填充提供商预设：</span>
+        <el-button
+          v-for="preset in modelPresets"
+          :key="preset.id"
+          size="small"
+          plain
+          @click="applyPreset(preset)"
+        >
+          {{ preset.label }}
+        </el-button>
+      </div>
+      <div v-if="activePreset?.models?.length" class="preset-models">
+        <span class="preset-label">常用模型名：</span>
+        <el-tag
+          v-for="m in activePreset.models"
+          :key="m"
+          size="small"
+          class="preset-model-tag"
+          @click="modelForm.name = m"
+        >
+          {{ m }}
+        </el-tag>
+      </div>
       <el-form :model="modelForm" label-position="top">
         <div class="form-grid">
-          <el-form-item label="模型名称" required><el-input v-model="modelForm.name" /></el-form-item>
-          <el-form-item label="提供方" required><el-input v-model="modelForm.provider" /></el-form-item>
+          <el-form-item label="模型名称" required><el-input v-model="modelForm.name" placeholder="例如 deepseek-chat 或 claude-sonnet-4" /></el-form-item>
+          <el-form-item label="提供方" required><el-input v-model="modelForm.provider" placeholder="例如 DeepSeek / Anthropic" /></el-form-item>
           <el-form-item label="API 协议">
             <el-select v-model="modelForm.api_protocol">
-              <el-option label="Anthropic Messages" value="anthropic-messages" />
+              <el-option label="Anthropic Messages（推荐，工作台兼容）" value="anthropic-messages" />
               <el-option label="OpenAI Completions" value="openai-completions" />
             </el-select>
           </el-form-item>
@@ -148,7 +216,20 @@
             :placeholder="modelForm.has_api_key ? '已配置，留空保留原密钥；输入新密钥可替换' : '请输入 API Key'"
           />
         </el-form-item>
-        <el-form-item label="API Base URL"><el-input v-model="modelForm.api_proxy_url" /></el-form-item>
+        <el-form-item label="API Base URL"><el-input v-model="modelForm.api_proxy_url" placeholder="例如 https://api.deepseek.com/anthropic" /></el-form-item>
+        <el-alert
+          v-if="testResult"
+          class="pricing-alert"
+          :type="testResult.ok ? 'success' : 'error'"
+          :title="testResult.message"
+          :description="[
+            testResult.resolved_ips?.length ? `解析 IP：${testResult.resolved_ips.join(', ')}` : '',
+            testResult.latency_ms != null ? `响应耗时：${testResult.latency_ms} ms` : '',
+            testResult.hint || '',
+          ].filter(Boolean).join(' · ')"
+          show-icon
+          :closable="false"
+        />
         <el-alert
           v-if="modelRatesAreFree"
           class="pricing-alert"
@@ -168,8 +249,9 @@
         </el-form-item>
       </el-form>
       <template #footer>
+        <el-button :loading="modelTesting" @click="runModelTest">测试连接</el-button>
         <el-button @click="modelDialogVisible = false">取消</el-button>
-        <el-button type="primary" :loading="modelSaving" @click="saveModel">保存</el-button>
+        <el-button type="primary" :loading="modelSaving" :disabled="prerequisites && !prerequisites.credential_key_ready" @click="saveModel">保存</el-button>
       </template>
     </el-dialog>
   </div>
@@ -192,11 +274,17 @@ const settingsLoaded = ref(false)
 const loadError = ref('')
 const saving = ref(false)
 const publishing = ref(false)
+const discarding = ref(false)
 const modelSaving = ref(false)
+const modelTesting = ref(false)
 const modelDialogVisible = ref(false)
 const draft = ref(null)
 const published = ref(null)
 const models = ref([])
+const modelPresets = ref([])
+const activePreset = ref(null)
+const testResult = ref(null)
+const prerequisites = ref(null)
 const savedPayloadSignature = ref('')
 const runtimeOptions = [
   { label: 'Claude Agent', value: 'claude_code' },
@@ -266,12 +354,16 @@ const load = async () => {
   settingsLoaded.value = false
   loadError.value = ''
   try {
-    const [settings, modelResult] = await Promise.all([
+    const [settings, modelResult, presetRes, prereqRes] = await Promise.all([
       enterpriseApi.getAgentSettings(),
       enterpriseApi.getPlatformModels(),
+      enterpriseApi.getModelPresets().catch(() => ({ items: [] })),
+      enterpriseApi.getFormPrerequisites().catch(() => null),
     ])
     applySettings(settings)
     models.value = modelResult.items || []
+    modelPresets.value = presetRes?.items || []
+    prerequisites.value = prereqRes
   } catch (error) {
     loadError.value = errorText(error, '设置加载失败，请点击刷新重试')
   } finally {
@@ -293,6 +385,47 @@ const saveDraft = async () => {
   }
 }
 
+const SETTING_LABELS = {
+  runtime_type: '运行引擎', max_turns: '最大轮次', thinking_level: '推理强度',
+  reasoning_visibility: '推理过程显示', timeout_seconds: '超时（秒）',
+  max_concurrent_runs: '单用户并发运行数', credit_display_name: '积分界面名称',
+  initial_claim_amount: '新用户开箱额度', daily_claim_amount: '每日领取额度',
+  low_balance_threshold: '低余额提醒值', claim_timezone: '领取时区',
+}
+
+const buildDiffSummary = () => {
+  const base = published.value || {}
+  const changes = Object.entries(SETTING_LABELS)
+    .filter(([k]) => String(base[k] ?? '') !== String(form[k] ?? ''))
+    .map(([k, label]) => `${label}：${base[k] ?? '无'} → ${form[k]}`)
+  return changes.length
+    ? `本次发布包含以下改动：\n${changes.join('\n')}`
+    : '将发布当前配置并立即生效，正在执行的任务保持原有配置。'
+}
+
+const discardDraft = async () => {
+  if (!draft.value || discarding.value) return
+  try {
+    await ElMessageBox.confirm(
+      `放弃后，草稿 v${draft.value.version} 的修改将被删除并恢复为当前已发布版本。`,
+      '放弃草稿？',
+      { confirmButtonText: '放弃草稿', cancelButtonText: '取消', type: 'warning' },
+    )
+  } catch {
+    return
+  }
+  discarding.value = true
+  try {
+    await enterpriseApi.discardAgentSettingsDraft()
+    ElMessage.success('已放弃草稿')
+    await load()
+  } catch (error) {
+    ElMessage.error(errorText(error, '放弃草稿失败'))
+  } finally {
+    discarding.value = false
+  }
+}
+
 const publish = async () => {
   if (!canPublish.value || saving.value || publishing.value || modelSaving.value) return
   if (form.daily_claim_amount <= 0) {
@@ -303,9 +436,9 @@ const publish = async () => {
   publishing.value = true
   try {
     await ElMessageBox.confirm(
-      '将保存当前配置并立即生效。新运行将统一使用这版设置，正在执行的任务保持原有配置。',
-      '保存并生效智能体设置',
-      { type: 'warning' },
+      buildDiffSummary(),
+      '确认发布设置',
+      { confirmButtonText: '发布', cancelButtonText: '取消', type: 'warning' },
     )
   } catch {
     publishing.value = false
@@ -314,16 +447,53 @@ const publish = async () => {
   try {
     const saved = await enterpriseApi.publishAgentSettings(settingsPayload())
     applySettings({ draft: null, published: saved })
-    ElMessage.success('设置已生效')
+    ElMessage.success('设置已发布')
   } catch (error) {
-    ElMessage.error(errorText(error, '生效失败'))
+    ElMessage.error(errorText(error, '发布失败'))
   } finally {
     publishing.value = false
   }
 }
 
+const applyPreset = preset => {
+  activePreset.value = preset
+  modelForm.provider = preset.provider
+  modelForm.api_protocol = preset.api_protocol
+  modelForm.api_proxy_url = preset.api_proxy_url
+  if (!modelForm.name && preset.models?.length) {
+    modelForm.name = preset.models[0]
+  }
+  testResult.value = null
+}
+
+const runModelTest = async () => {
+  modelTesting.value = true
+  testResult.value = null
+  try {
+    testResult.value = await enterpriseApi.testPlatformModel({
+      model_id: modelForm.id || null,
+      name: modelForm.name,
+      provider: modelForm.provider,
+      api_proxy_url: modelForm.api_proxy_url,
+      api_protocol: modelForm.api_protocol,
+      api_key: modelForm.api_key,
+    })
+  } catch (error) {
+    testResult.value = {
+      ok: false,
+      message: errorText(error, '测试连接请求失败'),
+      hint: '请检查后端服务状态与网络连接。',
+      resolved_ips: [],
+    }
+  } finally {
+    modelTesting.value = false
+  }
+}
+
 const openModelDialog = row => {
   Object.assign(modelForm, newModel(), row || {}, { api_key: '' })
+  activePreset.value = null
+  testResult.value = null
   modelDialogVisible.value = true
 }
 
@@ -394,6 +564,10 @@ onMounted(load)
 .model-actions { display: flex; align-items: center; flex-wrap: nowrap; gap: 4px; white-space: nowrap; }
 .model-actions .el-button { flex: 0 0 auto; margin: 0; padding: 6px 8px; border-radius: 6px; }
 .pricing-alert { margin-bottom: 16px; }
+.preset-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.preset-models { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.preset-label { font-size: 12px; color: #667085; }
+.preset-model-tag { cursor: pointer; }
 .el-select, .el-input-number { width: 100%; }
 .assistant-name-field, .assistant-description-field { grid-column: 1 / -1; }
 .setting-hint { width: 100%; margin-top: 8px; color: var(--el-text-color-secondary); font-size: 12px; line-height: 1.6; }

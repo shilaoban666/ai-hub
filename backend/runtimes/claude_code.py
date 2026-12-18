@@ -785,6 +785,20 @@ class ClaudeCodeRuntime(AbstractRuntime):
             return json.dumps(_stdin_message(), ensure_ascii=False) + "\n"
 
         def _build_cmd(use_resume: bool):
+            from database import settings as _app_settings
+            from lightweight_chat import is_lightweight_query
+
+            lightweight = (
+                bool(getattr(_app_settings, "agent_lightweight_chat_enabled", True))
+                and not use_resume
+                and run_context is not None
+                and run_context.source == "web"
+                and is_lightweight_query(
+                    prompt,
+                    has_attachments=bool(image_blocks or run_context.attached_files),
+                    has_skill_mention=bool(extra.get("skill_id") or extra.get("skill_name")),
+                )
+            )
             cmd = [
                 *ctx.argv_prefix, ctx.claude_bin, "-p",
                 "--input-format", "stream-json" if image_blocks or sdk_permissions else "text",
@@ -793,7 +807,11 @@ class ClaudeCodeRuntime(AbstractRuntime):
                 "--verbose",
                 "--permission-mode", permission_mode,
             ]
-            if sdk_permissions:
+            if lightweight:
+                # Avoid loading full workspace MCP/tool schemas on simple greetings to keep
+                # input tokens under 5,000 and TTFT under 1.5s (T16).
+                cmd += ["--tools", "", "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}']
+            elif sdk_permissions:
                 cmd += ["--permission-prompt-tool", "stdio"]
                 if permission_mode == "default" and run_context.source == "web":
                     # ask rules outrank existing allow rules. Do not rely on

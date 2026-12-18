@@ -2,8 +2,8 @@
   <div class="page-container knowledge-page">
     <header class="page-header">
       <div>
-        <h2>知识库管理</h2>
-        <p class="subtitle">上传文件到百炼知识库，可同时存一份到企业钉盘</p>
+        <h2>知识库</h2>
+        <p class="subtitle">上传文档到企业知识库并执行检索测试，可按需同步一份到企业网盘</p>
       </div>
       <div class="header-actions">
         <el-tooltip content="刷新" placement="top">
@@ -13,13 +13,32 @@
       </div>
     </header>
 
-    <el-alert v-if="settingsLoaded && !settings.bailian_configured" type="warning" :closable="false" show-icon class="block-alert"
-      :title="settings.can_manage ? '尚未接入百炼知识库，请先到“系统设置 → 知识库设置”填写 AccessKey 和业务空间 ID' : '知识库尚未接入，请联系超级管理员完成配置'" />
+    <section v-if="settingsLoaded && !settings.bailian_configured" class="panel onboarding-panel">
+      <div class="onboarding-body">
+        <h3>尚未接入企业知识库</h3>
+        <p class="muted">
+          {{ settings.can_manage
+            ? '完成以下 3 步配置后，即可在此上传团队文档、查看解析进度并做检索测试；未接入不影响工作台对话和技能使用。'
+            : '管理员尚未完成企业知识库接入配置，暂时无法上传或检索文档。如需使用请联系系统管理员。' }}
+        </p>
+        <ol v-if="settings.can_manage" class="onboarding-steps">
+          <li>准备知识库服务的 AccessKey 与业务空间 ID</li>
+          <li>前往「知识库设置」保存连接凭证并开启对应部门权限</li>
+          <li>返回本页刷新即可上传文档与发起检索测试</li>
+        </ol>
+        <div v-if="settings.can_manage" class="onboarding-actions">
+          <el-button type="primary" :icon="Setting" @click="router.push('/admin/knowledge-settings')">
+            去配置知识库
+          </el-button>
+          <el-button :icon="Refresh" @click="reloadAll">已配置，重新检查</el-button>
+        </div>
+      </div>
+    </section>
     <el-alert v-if="pageError" :title="pageError" type="error" :closable="false" show-icon class="block-alert" />
 
-    <el-alert v-if="accessLoaded && !access.can_upload" type="info" :closable="false" show-icon class="block-alert"
+    <el-alert v-if="settings.bailian_configured && accessLoaded && !access.can_upload" type="info" :closable="false" show-icon class="block-alert"
       :title="access.error || '你所在的部门暂未开通知识库上传；可以浏览知识库文档和做检索测试。需要上传请联系管理员'" />
-    <section v-if="access.can_upload" class="panel upload-panel" aria-labelledby="upload-title">
+    <section v-if="settings.bailian_configured && access.can_upload" class="panel upload-panel" aria-labelledby="upload-title">
       <div class="panel-header"><h3 id="upload-title">上传文件</h3></div>
       <div class="panel-body">
         <el-form label-position="top" class="target-form">
@@ -96,11 +115,11 @@
       </div>
     </section>
 
-    <section class="panel">
+    <section v-if="settings.bailian_configured" class="panel">
       <el-tabs v-model="activeTab" class="panel-tabs" @tab-change="onTabChange">
         <el-tab-pane label="上传记录" name="uploads">
           <div class="tab-toolbar">
-            <span class="muted">仅显示你本人的上传记录。上传后需要等待百炼解析和导入，通常 1–5 分钟</span>
+            <span class="muted">仅显示你本人的上传记录。上传后需要等待知识库解析和导入，通常 1–5 分钟</span>
           </div>
           <el-table v-loading="uploadsLoading" :data="uploads" row-key="id" empty-text="暂无上传记录">
             <el-table-column label="文件" min-width="200" show-overflow-tooltip>
@@ -629,6 +648,10 @@ onBeforeUnmount(() => { clearTimeout(pollTimer); clearTimeout(linkRetryTimer) })
 .result-meta span { color: #909399; flex-shrink: 0; }
 .retrieve-results p { margin: 8px 0 0; color: #4c4f52; font-size: 13px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
 .status-spinner { margin-right: 4px; }
+.onboarding-panel { padding: 28px 24px; }
+.onboarding-body h3 { margin: 0 0 8px; font-size: 16px; color: #1f2937; }
+.onboarding-steps { margin: 12px 0 18px; padding-left: 20px; color: #4b5563; font-size: 13px; line-height: 1.9; }
+.onboarding-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 @media (max-width: 760px) {
   .target-form { grid-template-columns: 1fr; }
   .page-header { flex-direction: column; align-items: flex-start; }

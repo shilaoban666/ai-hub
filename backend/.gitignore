@@ -10,3 +10,4 @@ uploads/
 skills/
 migrate_*.py
 settings.local.json
+*.bak

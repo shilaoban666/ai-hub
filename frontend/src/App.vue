@@ -1,11 +1,13 @@
 <template>
   <ServiceAvailabilityNotice />
+  <ProductTour />
   <router-view />
 </template>
 
 <script setup>
 import { onBeforeUnmount, onMounted } from 'vue'
 import ServiceAvailabilityNotice from '@/components/ServiceAvailabilityNotice.vue'
+import ProductTour from '@/components/ProductTour.vue'
 
 let autocompleteObserver
 

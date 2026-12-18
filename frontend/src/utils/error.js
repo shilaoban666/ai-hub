@@ -1,4 +1,5 @@
-import { ElMessage } from 'element-plus'
+import { extractStructuredError, showDedupedError } from '@/utils/error-toast'
+import { trackUxEvent } from '@/utils/ux-telemetry'
 
 /**
  * 获取友好的错误提示信息
@@ -7,32 +8,20 @@ import { ElMessage } from 'element-plus'
  * @returns {string} 友好的错误提示
  */
 export function getErrorMessage(error, fallback = '操作失败') {
-  // 优先使用自定义的友好提示
-  if (error.friendlyMessage) {
-    return error.friendlyMessage
-  }
-
-  // 然后尝试从响应中获取错误信息（优先 message，兼容 detail）
-  const msg = error.response?.data?.message || error.response?.data?.detail
-  if (msg) {
-    if (typeof msg === 'string') {
-      return msg
-    }
-    if (Array.isArray(msg) && msg.length > 0) {
-      return msg[0].msg || fallback
-    }
-  }
-
-  // 最后使用默认提示
-  return fallback
+  return extractStructuredError(error, fallback).message
 }
 
 /**
- * 显示错误提示
+ * 显示去重后的结构化错误提示，并上报页面错误埋点 (T12 + T23)
  * @param {Error} error - axios 错误对象
  * @param {string} fallback - 默认提示信息
  */
 export function showError(error, fallback = '操作失败') {
-  const message = getErrorMessage(error, fallback)
-  ElMessage.error(message)
+  const structured = showDedupedError(error, fallback)
+  trackUxEvent({
+    event_type: 'page_error',
+    page: typeof window !== 'undefined' ? window.location.pathname : '',
+    error_code: structured.code,
+    detail: structured.message?.slice(0, 200),
+  })
 }

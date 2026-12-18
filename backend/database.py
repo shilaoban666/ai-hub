@@ -55,6 +55,7 @@ class Settings(BaseSettings):
     agent_execution_lease_poll_seconds: float = 0.5
     agent_run_control_poll_seconds: float = 0.5
     agent_open_call_allow_query: bool = False
+    agent_lightweight_chat_enabled: bool = True
     agent_max_queued_runs: int = 20
     user_workspace_root: str = Field(default_factory=_default_user_workspace_root)
     skill_release_cache_root: str = ""
@@ -66,6 +67,9 @@ class Settings(BaseSettings):
     model_gateway_base_url: str = "http://127.0.0.1:15174/api/model-gateway"
     model_gateway_container_base_url: str = "http://host.docker.internal:15174/api/model-gateway"
     model_gateway_credential_ttl_seconds: int = 900
+    # Comma-separated CIDRs that platform-model hosts may resolve to although they are not public,
+    # e.g. a local proxy's fake-ip range (Clash/FlClash: 198.18.0.0/15). Empty keeps the strict default.
+    model_gateway_allowed_upstream_networks: str = ""
     model_gateway_request_timeout_seconds: int = 600
     # How long an ended Run may wait for missing gateway usage events before
     # settling from the usage that was recorded. The unreconciled portion is
