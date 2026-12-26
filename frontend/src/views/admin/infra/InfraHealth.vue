@@ -56,7 +56,7 @@
           <span class="level">{{ LEVEL_TEXT[a.level] || a.level }}</span>
           <div>
             <strong>{{ a.title }}</strong>
-            <p>{{ a.detail }}</p>
+            <p>{{ a.detail || '管理员可以看到原因和处理建议' }}</p>
             <p v-if="a.run_ids?.length" class="ids">
               <router-link v-for="id in a.run_ids.slice(0, 5)" :key="id" :to="{ path: '/admin/infra/traces', query: { run: id } }">{{ id.slice(0, 12) }}</router-link>
             </p>
@@ -70,14 +70,15 @@
       <div class="baseline-head">
         <div>
           <h3>安全基线</h3>
-          <p>读取当前部署的真实配置逐项检查。修改 <code>.env</code> 后重启后端即可重新评估。</p>
+          <p v-if="guard.score">读取当前部署的真实配置逐项检查。修改 <code>.env</code> 后重启后端即可重新评估。</p>
+          <p v-else>平台会对照真实配置逐项检查这些防护。检查结果只对管理员显示，避免暴露薄弱点。</p>
         </div>
-        <div class="score">
+        <div v-if="guard.score" class="score">
           <span class="score-num">{{ guard.score.passed }}<small>/{{ guard.score.total }}</small></span>
           <span class="score-label">项通过<template v-if="guard.score.critical">，<b>{{ guard.score.critical }} 项高风险</b></template></span>
         </div>
       </div>
-      <div class="meter" role="img" :aria-label="`安全基线通过 ${guard.score.passed} 项，共 ${guard.score.total} 项`">
+      <div v-if="guard.score" class="meter" role="img" :aria-label="`安全基线通过 ${guard.score.passed} 项，共 ${guard.score.total} 项`">
         <span v-for="item in flatItems" :key="item.key" :class="item.status" :title="item.name" />
       </div>
       <div class="groups">
@@ -85,11 +86,11 @@
           <h4>{{ g.name }}</h4>
           <ul>
             <li v-for="item in g.items" :key="item.key" :class="item.status">
-              <span class="mark" aria-hidden="true">{{ MARK[item.status] }}</span>
+              <span class="mark" aria-hidden="true">{{ MARK[item.status] || '•' }}</span>
               <div class="item-body">
                 <div class="item-line">
                   <span class="item-name">{{ item.name }}</span>
-                  <span class="item-value">{{ item.value }}</span>
+                  <span v-if="item.value" class="item-value">{{ item.value }}</span>
                 </div>
                 <p>{{ item.detail }}</p>
               </div>

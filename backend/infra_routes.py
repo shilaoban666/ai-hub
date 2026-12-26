@@ -6,7 +6,10 @@ Everything here is computed from real platform data:
 - ``infra_model_policies``: per-model traffic policy enforced by the gateway (pause, RPM cap)
 - live probes of the database, Redis and the sandbox runtime
 
-All routes require a superuser.
+Any signed-in user may read the four console pages; ``require_superuser`` guards every
+change and every admin-only read. What a regular user gets back is reduced here, not in
+the browser: only their own live calls, no other user's private models, and no
+deployment details (hosts, images, which safety checks currently fail).
 """
 
 from __future__ import annotations
@@ -22,7 +25,7 @@ from urllib.parse import urlparse
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
-from sqlalchemy import func, text
+from sqlalchemy import func, or_, select, text
 from sqlalchemy.orm import Session
 
 import models
@@ -34,11 +37,11 @@ from startup_checks import run_preflight_checks
 
 def require_superuser(current_user: CurrentUser = Depends(get_current_active_user)) -> CurrentUser:
     if not current_user.is_superuser:
-        raise HTTPException(status_code=403, detail="仅超级管理员可访问 AI Infra 控制台")
+        raise HTTPException(status_code=403, detail="仅超级管理员可执行此操作")
     return current_user
 
 
-router = APIRouter(prefix="/api/infra", tags=["ai-infra"], dependencies=[Depends(require_superuser)])
+router = APIRouter(prefix="/api/infra", tags=["ai-infra"], dependencies=[Depends(get_current_active_user)])
 
 # window -> (span seconds, bucket seconds)
 WINDOWS: Dict[str, tuple] = {
@@ -176,6 +179,11 @@ def _bucketize(rows: List[_Trace], start: datetime, span: int, step: int) -> Lis
     return series
 
 
+def _can_see_model(model: Optional[models.AIModel], user: CurrentUser) -> bool:
+    """Models people added for themselves stay between their owner and the admins."""
+    return user.is_superuser or model is None or model.scope != "user" or model.user_id == user.user_id
+
+
 def _model_index(db: Session) -> Dict[int, models.AIModel]:
     return {m.id: m for m in db.query(models.AIModel).all()}
 
@@ -189,6 +197,7 @@ def _model_index(db: Session) -> Dict[int, models.AIModel]:
 def infra_overview(
     window: str = Query("24h"),
     include_synthetic: bool = Query(True),
+    current_user: CurrentUser = Depends(get_current_active_user),
     db: Session = Depends(get_db),
 ):
     span, step = _window(window)
@@ -210,6 +219,8 @@ def infra_overview(
     for model_id, items in per_model.items():
         summary = _summarize(items)
         model = model_lookup.get(model_id) if model_id is not None else None
+        if not _can_see_model(model, current_user):
+            continue
         model_rows.append({
             "model_id": model_id,
             "name": (model.name if model else None) or items[0].model_name or "未识别模型",
@@ -291,6 +302,7 @@ def _policy_dict(policy: Optional[models.InfraModelPolicy]) -> Dict[str, Any]:
 def infra_models(
     window: str = Query("24h"),
     include_synthetic: bool = Query(True),
+    current_user: CurrentUser = Depends(get_current_active_user),
     db: Session = Depends(get_db),
 ):
     span, _ = _window(window)
@@ -304,6 +316,8 @@ def infra_models(
     policies = {p.model_id: p for p in db.query(models.InfraModelPolicy).all()}
     items = []
     for m in db.query(models.AIModel).filter(models.AIModel.is_deleted == False).order_by(models.AIModel.id).all():  # noqa: E712
+        if not _can_see_model(m, current_user):
+            continue
         traces = by_model.get(m.id, [])
         spark = [0] * 24
         for r in traces:
@@ -311,6 +325,10 @@ def infra_models(
             if 0 <= index < 24:
                 spark[index] += 1
         summary = _summarize(traces)
+        policy = _policy_dict(policies.get(m.id))
+        endpoint_host = _host(m.api_proxy_url) or ("api.anthropic.com" if m.api_protocol == GATEWAY_PROTOCOL else None)
+        if not current_user.is_superuser:
+            policy["note"] = endpoint_host = None
         items.append({
             "id": m.id,
             "name": m.name,
@@ -318,10 +336,10 @@ def infra_models(
             "scope": m.scope,
             "protocol": m.api_protocol,
             "via_gateway": m.api_protocol == GATEWAY_PROTOCOL,
-            "endpoint_host": _host(m.api_proxy_url) or ("api.anthropic.com" if m.api_protocol == GATEWAY_PROTOCOL else None),
+            "endpoint_host": endpoint_host,
             "is_enabled": bool(m.is_enabled),
             "health_status": m.health_status,
-            "policy": _policy_dict(policies.get(m.id)),
+            "policy": policy,
             "stats": summary,
             "sparkline": spark,
         })
@@ -410,11 +428,15 @@ def infra_traces(
     slow_only: bool = Query(False),
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
+    current_user: CurrentUser = Depends(get_current_active_user),
     db: Session = Depends(get_db),
 ):
     span, _ = _window(window)
     T = models.ModelGatewayTrace
     query = db.query(T).filter(T.started_at >= _utcnow() - timedelta(seconds=span))
+    if not current_user.is_superuser:
+        own_runs = select(models.AgentRun.id).where(models.AgentRun.user_id == current_user.user_id)
+        query = query.filter(or_(T.origin == "synthetic", T.run_id.in_(own_runs)))
     if status:
         query = query.filter(T.status == status)
     if model_id is not None:
@@ -435,11 +457,20 @@ def infra_traces(
 
 
 @router.get("/runs/{run_id}")
-def infra_run_detail(run_id: str, db: Session = Depends(get_db)):
+def infra_run_detail(
+    run_id: str,
+    current_user: CurrentUser = Depends(get_current_active_user),
+    db: Session = Depends(get_db),
+):
     run = db.query(models.AgentRun).filter(models.AgentRun.id == run_id).first()
     T = models.ModelGatewayTrace
     traces = db.query(T).filter(T.run_id == run_id).order_by(T.started_at, T.id).all()
-    if run is None and not traces:
+    if run is not None:
+        visible = current_user.is_superuser or run.user_id == current_user.user_id
+    else:
+        visible = bool(traces) and (current_user.is_superuser or all(t.origin == "synthetic" for t in traces))
+    if not visible:
+        # The same answer as for a missing run, so ids of other people's runs cannot be probed.
         raise HTTPException(status_code=404, detail="找不到这次运行")
     ctx = _run_context(db, [run_id])
     anchor = _naive(run.started_at) if run and run.started_at else (_naive(traces[0].started_at) if traces else None)
@@ -495,8 +526,19 @@ def _sandbox_mode() -> str:
     return (settings.claude_code_sandbox_type or settings.agent_sandbox_type or "directory").strip()
 
 
+# What regular users read instead of hosts, image names and configuration hints.
+PUBLIC_COMPONENT_DETAIL = {
+    "database": "保存用户、技能、对话和运行记录",
+    "redis": "缓存对话的流式输出，断线后可以接着看",
+    "sandbox": "Agent 的代码和命令在隔离环境里执行",
+}
+
+
 @router.get("/health")
-async def infra_health(db: Session = Depends(get_db)):
+async def infra_health(
+    current_user: CurrentUser = Depends(get_current_active_user),
+    db: Session = Depends(get_db),
+):
     components: List[Dict[str, Any]] = []
     alerts: List[Dict[str, Any]] = []
     now = _utcnow()
@@ -571,7 +613,12 @@ async def infra_health(db: Session = Depends(get_db)):
     if paused:
         alerts.append({"level": "info", "title": f"{len(paused)} 个模型已暂停接收流量", "detail": "在「模型网关」页可恢复"})
 
-    preflight = await run_preflight_checks(db)
+    if current_user.is_superuser:
+        preflight = await run_preflight_checks(db)
+    else:
+        preflight = None
+        components = [{**c, "detail": PUBLIC_COMPONENT_DETAIL.get(c["key"], c["detail"])} for c in components]
+        alerts = [{"level": a["level"], "title": a["title"], "detail": None} for a in alerts]
     return {
         "generated_at": _iso(now),
         "components": components,
@@ -581,12 +628,12 @@ async def infra_health(db: Session = Depends(get_db)):
     }
 
 
-@router.get("/preflight")
+@router.get("/preflight", dependencies=[Depends(require_superuser)])
 async def infra_preflight(db: Session = Depends(get_db)):
     return await run_preflight_checks(db)
 
 
-@router.get("/setup-status")
+@router.get("/setup-status", dependencies=[Depends(require_superuser)])
 async def infra_setup_status(db: Session = Depends(get_db)):
     """Step-by-step onboarding checklist status for superusers (T03)."""
     preflight = await run_preflight_checks(db, check_docker=True, check_dns=True)
@@ -712,8 +759,33 @@ def _guard(key: str, name: str, ok: bool, value: str, detail: str, warn_level: s
     return {"key": key, "name": name, "status": "ok" if ok else warn_level, "value": value, "detail": detail}
 
 
+# Regular users learn which protections exist. Results stay with admins: "the signing key
+# is still the default" is an instruction to an attacker, so no value or status is sent.
+# A check without an entry here is left out for them.
+PUBLIC_GUARD_DETAIL = {
+    "sandbox": "Agent 在独立的沙箱里运行，碰不到平台自身的文件和进程",
+    "container_limits": "限制单个运行可占用的 CPU、内存和进程数，防止拖垮宿主机",
+    "container_network": "控制沙箱能访问哪些网络",
+    "private_networks": "控制连接器能否访问内网地址，防范 SSRF",
+    "allowed_hosts": "可以只放行已知服务的域名",
+    "egress_proxy": "支持统一出口，便于审计和封禁",
+    "gateway_upstream_exceptions": "校验模型上游域名解析到的地址，例外网段需要显式放行",
+    "stdio": "限制本地连接器可以启动的命令",
+    "credential_key": "模型 Key 与连接器请求头以 AES-GCM 加密落库",
+    "run_credential_ttl": "沙箱内只拿到短期的一次性 Run 凭证，拿不到真实模型 Key",
+    "jwt_secret": "登录令牌经过签名，篡改后会被拒绝",
+    "default_admin": "检查初始管理员密码是否已更换",
+    "open_call_query": "控制开放接口能否把密钥放进 URL",
+    "cors": "限制哪些网站的页面可以调用后端",
+    "upload_limits": "限制单次对话上传的数量和大小",
+}
+
+
 @router.get("/guardrails")
-def infra_guardrails(db: Session = Depends(get_db)):
+def infra_guardrails(
+    current_user: CurrentUser = Depends(get_current_active_user),
+    db: Session = Depends(get_db),
+):
     mode = _sandbox_mode()
     admin = db.query(models.User).filter(models.User.username == settings.default_admin_username).first()
     default_admin_password = bool(admin and verify_password(settings.default_admin_password, admin.password_hash))
@@ -787,6 +859,16 @@ def infra_guardrails(db: Session = Depends(get_db)):
             ],
         },
     ]
+    if not current_user.is_superuser:
+        return {
+            "groups": [{
+                "key": g["key"],
+                "name": g["name"],
+                "items": [{"key": i["key"], "name": i["name"], "detail": PUBLIC_GUARD_DETAIL[i["key"]]}
+                          for i in g["items"] if i["key"] in PUBLIC_GUARD_DETAIL],
+            } for g in groups],
+            "score": None,
+        }
     flat = [i for g in groups for i in g["items"]]
     return {
         "groups": groups,

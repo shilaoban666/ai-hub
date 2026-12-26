@@ -314,7 +314,7 @@ const handleDelete = async () => {
     ElMessage.success('删除成功')
     router.push('/admin/prompt-templates')
   } catch (error) {
-    if (error !== 'cancel') {
+    if (error !== 'cancel' && error !== 'close') {
       ElMessage.error('删除失败')
     }
   }

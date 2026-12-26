@@ -366,7 +366,9 @@ def main() -> None:
     try:
         while True:
             time.sleep(1)
-            if self_signature() != own:
+            changed_self = self_signature()
+            # 0 means the file is missing, e.g. a git checkout of a branch without it: keep running.
+            if changed_self and changed_self != own:
                 time.sleep(1)  # let the editor finish writing
                 relaunch_self(backend, frontend)
             front_request = CONTROL / "restart-frontend.request"

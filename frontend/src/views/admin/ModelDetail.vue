@@ -316,7 +316,7 @@ const handleDelete = async () => {
     ElMessage.success('删除成功')
     router.push('/admin/models')
   } catch (error) {
-    if (error !== 'cancel') {
+    if (error !== 'cancel' && error !== 'close') {
       showError(error, '删除失败')
     }
   }

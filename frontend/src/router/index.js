@@ -291,12 +291,11 @@ const routes = [
         name: 'AdminKnowledgeManagement',
         component: () => import('@/views/admin/KnowledgeManagement.vue')
       },
-      // AI Infra 控制面
+      // AI Infra 控制面：登录用户可读，后端决定每个人能看到什么，只有管理员能改策略
       {
         path: 'infra',
         component: () => import('@/views/admin/infra/InfraLayout.vue'),
         redirect: '/admin/infra/overview',
-        meta: { requiresSuperuser: true },
         children: [
           { path: 'overview', name: 'InfraOverview', component: () => import('@/views/admin/infra/InfraOverview.vue') },
           { path: 'gateway', name: 'InfraGateway', component: () => import('@/views/admin/infra/InfraGateway.vue') },

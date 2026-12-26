@@ -10,8 +10,10 @@
     <aside class="product-sidebar" :class="{ compact: effectiveCollapsed, 'mobile-open': mainSidebarOpen }" aria-label="主菜单" @keydown.esc="mainSidebarOpen = false">
       <div class="brand-row">
         <ShellBrand v-if="!effectiveCollapsed" />
-        <ProductModeSwitch :compact="effectiveCollapsed" @navigate="mainSidebarOpen = false" />
+        <button v-if="isMobileViewport" type="button" class="mobile-close" aria-label="关闭主菜单" @click="mainSidebarOpen = false"><el-icon><Close /></el-icon></button>
+        <SidebarToggle v-else :collapsed="effectiveCollapsed" @toggle="toggleSidebar" />
       </div>
+      <ProductModeSwitch :compact="effectiveCollapsed" @navigate="mainSidebarOpen = false" />
 
       <div class="navigation-scroll">
         <div id="management-navigation">
@@ -21,23 +23,12 @@
 
       <div class="sidebar-footer">
         <ShellAccount :compact="effectiveCollapsed" :is-mobile-viewport="isMobileViewport" @navigate="mainSidebarOpen = false" />
-        <el-tooltip :disabled="isMobileViewport" :enterable="false" :trigger-keys="[]" :content="effectiveCollapsed ? '展开主菜单' : '收起主菜单'" placement="right">
-          <button
-            class="collapse-button"
-            type="button"
-            :aria-label="effectiveCollapsed ? '展开主菜单' : '收起主菜单'"
-            :aria-expanded="!effectiveCollapsed"
-            @click="toggleSidebar"
-          >
-            <el-icon><Fold v-if="!effectiveCollapsed" /><Expand v-else /></el-icon>
-          </button>
-        </el-tooltip>
       </div>
     </aside>
 
     <section class="shell-content" :class="{ 'shell-content--workspace': isAgentWorkspace }">
       <div class="workspace-mobile-nav">
-        <el-button :icon="Menu" text aria-label="打开主菜单" :aria-expanded="mainSidebarOpen" @click="mainSidebarOpen = true" />
+        <el-button :icon="Expand" text aria-label="打开主菜单" :aria-expanded="mainSidebarOpen" @click="mainSidebarOpen = true" />
         <span>AI Hub 管理后台</span>
       </div>
       <router-view />
@@ -49,7 +40,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import {
-  Expand, Fold, Menu,
+  Close, Expand,
 } from '@element-plus/icons-vue'
 import { useAuthStore } from '@/stores/auth'
 import { useAppStore } from '@/stores/app'
@@ -57,6 +48,8 @@ import ShellBrand from './ShellBrand.vue'
 import ManagementNavigation from './ManagementNavigation.vue'
 import ShellAccount from './ShellAccount.vue'
 import ProductModeSwitch from './ProductModeSwitch.vue'
+import SidebarToggle from './SidebarToggle.vue'
+import { useShortcuts } from '@/composables/useShortcuts'
 
 const authStore = useAuthStore()
 const appStore = useAppStore()
@@ -114,6 +107,7 @@ const toggleSidebar = () => {
   if (isMobileViewport.value) { mainSidebarOpen.value = false; return }
   appStore.toggleSidebar()
 }
+useShortcuts({ toggleSidebar })
 </script>
 
 <style scoped>
@@ -124,24 +118,25 @@ const toggleSidebar = () => {
 .app-shell--workspace .product-sidebar { border-right-color: var(--workspace-border); background: var(--workspace-rail-bg); }
 .product-sidebar.compact { width: 58px; }
 .brand-row { height: 58px; display: flex; flex: 0 0 58px; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px 0 26px; box-sizing: border-box; }
-.collapse-button { width: 28px; height: 28px; display: grid; flex: 0 0 28px; place-items: center; border: 0; border-radius: 5px; color: #777b81; background: transparent; cursor: pointer; }
-.collapse-button:hover { color: #202329; background: #e4e4e1; }
+.mobile-close { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 8px; color: #555a61; background: transparent; cursor: pointer; font-size: 17px; }
+.mobile-close:hover { background: #ebebeb; }
 .sidebar-footer { display: flex; align-items: center; flex-shrink: 0; min-height: 58px; padding-right: 8px; border-top: 1px solid #e9e9e9; box-sizing: border-box; }
 .sidebar-footer :deep(.account-row) { flex: 1; }
-.product-sidebar.compact .sidebar-footer { flex-direction: column-reverse; padding: 4px 0 0; }
+.product-sidebar.compact .sidebar-footer { padding: 0; }
 .product-sidebar.compact .sidebar-footer :deep(.account-row) { width: 100%; flex: 0 0 58px; }
-.collapse-button:focus-visible { outline: 2px solid #858585; outline-offset: -2px; }
-.navigation-scroll { min-height: 0; flex: 1; overflow-x: hidden; overflow-y: auto; padding-bottom: 10px; }
+.mobile-close:focus-visible { outline: 2px solid #858585; outline-offset: -2px; }
+.navigation-scroll { min-height: 0; flex: 1; overflow-x: hidden; overflow-y: auto; padding-bottom: 10px; scrollbar-gutter: stable; scrollbar-color: transparent transparent; }
+.navigation-scroll:is(:hover, :focus-within) { scrollbar-color: #c7ccd3 transparent; }
+.product-sidebar.compact .navigation-scroll { scrollbar-gutter: auto; scrollbar-width: none; }
 .nav-label { display: block; padding: 13px 17px 5px; color: #96999d; font-size: 10px; font-weight: 650; text-transform: uppercase; }
 .product-sidebar :deep(.el-menu) { width: 100%; border: 0; background: transparent; }
-.product-sidebar :deep(.el-menu-item), .product-sidebar :deep(.el-sub-menu__title) { height: 38px; margin: 1px 16px; padding: 0 10px !important; border-radius: 6px; color: #555a61; line-height: 38px; }
+.product-sidebar :deep(.el-menu-item), .product-sidebar :deep(.el-sub-menu__title) { height: 38px; margin: 1px 6px 1px 16px; padding: 0 10px !important; border-radius: 6px; color: #555a61; line-height: 38px; }
 .product-sidebar:not(.compact) :deep(.el-sub-menu .el-menu-item) { padding-left: 37px !important; }
 .product-sidebar :deep(.el-menu-item:hover), .product-sidebar :deep(.el-sub-menu__title:hover) { color: #23262b; background: #f1f2f4; }
 .product-sidebar :deep(.el-menu-item.is-active) { color: var(--shell-accent); background: var(--shell-accent-soft); font-weight: 600; }
 .product-sidebar :deep(.el-menu-item .el-icon), .product-sidebar :deep(.el-sub-menu__title .el-icon:not(.el-sub-menu__icon-arrow)) { color: inherit; font-size: 17px; }
-.product-sidebar.compact .brand-row { height: auto; flex: 0 0 auto; justify-content: center; padding: 0; border-bottom: 1px solid #e9e9e9; }
+.product-sidebar.compact .brand-row { justify-content: center; padding: 0; }
 .product-sidebar.compact .nav-label { display: none; }
-.product-sidebar.compact .collapse-button { width: 38px; height: 38px; }
 .product-sidebar.compact :deep(.management-navigation), .product-sidebar.compact :deep(.el-menu--collapse) { display: flex; flex-direction: column; gap: 2px; width: 100%; }
 .product-sidebar.compact :deep(.el-menu-item), .product-sidebar.compact :deep(.el-sub-menu__title) { width: 42px; justify-content: center; margin: 0 auto; padding: 0 !important; box-sizing: border-box; }
 .app-shell--workspace .product-sidebar.compact :deep(.el-menu-item:hover), .app-shell--workspace .product-sidebar.compact :deep(.el-sub-menu__title:hover) { background: var(--workspace-hover-bg); }
@@ -162,11 +157,13 @@ const toggleSidebar = () => {
 }
 @media (max-width: 900px) {
   .app-shell { display: block; }
-  .shell-content { display: flex; flex-direction: column; width: 100%; height: 100dvh; }
+  .shell-content { display: flex; flex-direction: column; width: 100%; height: 100dvh; padding: 0 16px 36px; }
+  .shell-content--workspace { padding: 0; }
   .shell-content--workspace > :last-child { flex: 1; min-height: 0; height: auto; }
   .product-sidebar { display: none; position: fixed; inset: 0 auto 0 0; width: min(300px, 86vw); z-index: 1400; box-shadow: 4px 0 20px #20232918; }
   .product-sidebar.mobile-open { display: flex; }
-  .workspace-mobile-nav { display: flex; align-items: center; gap: 8px; min-height: 44px; flex: 0 0 44px; font-size: 13px; background: #fff; border-bottom: 1px solid #eceef1; }
+  .workspace-mobile-nav { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 8px; flex: 0 0 48px; margin: 0 -16px 18px; font-size: 14px; font-weight: 500; background: #fff; border-bottom: 1px solid #eceef1; }
+  .shell-content--workspace .workspace-mobile-nav { margin: 0; }
   .workspace-mobile-nav .el-button { width: 36px; height: 36px; margin: 0 0 0 4px; padding: 0; }
   .workspace-backdrop { display: block; position: fixed; inset: 0; z-index: 1350; border: 0; background: #20232955; }
 }

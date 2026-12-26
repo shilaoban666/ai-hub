@@ -9,10 +9,11 @@
       <div class="workspace-brand">
         <ShellBrand v-if="!effectiveCollapsed" />
         <div class="workspace-brand-actions">
-          <ProductModeSwitch :compact="effectiveCollapsed" @navigate="mobileSidebarOpen = false" />
+          <SidebarToggle v-if="!isMobileViewport" :collapsed="effectiveCollapsed" controls="workspace-sidebar" @toggle="toggleSidebar" />
           <button ref="closeButton" type="button" class="workspace-icon-button workspace-close" aria-label="关闭工作台导航" @click="closeMobileSidebar"><el-icon><Close /></el-icon></button>
         </div>
       </div>
+      <ProductModeSwitch :compact="effectiveCollapsed" @navigate="mobileSidebarOpen = false" />
       <nav v-show="!effectiveCollapsed" class="workspace-primary" aria-label="工作台导航">
         <div class="workspace-heading">
           <AgentSwitcher
@@ -27,7 +28,10 @@
       <nav class="workspace-resources" aria-label="资源与工具">
         <button type="button" class="workspace-action" aria-label="新建对话" :title="effectiveCollapsed ? '新建对话' : undefined"
           :aria-current="isChat && !route.query.session ? 'page' : undefined" @click="startChat">
-          <el-icon><EditPen /></el-icon><span>新建对话</span>
+          <el-icon><EditPen /></el-icon><span>新建对话</span><ShortcutKeys v-if="!isMobileViewport" name="newChat" class="workspace-action__keys" />
+        </button>
+        <button type="button" class="workspace-action" aria-label="搜索对话" :title="effectiveCollapsed ? '搜索对话' : undefined" @click="openSearch">
+          <el-icon><Search /></el-icon><span>搜索对话</span><ShortcutKeys v-if="!isMobileViewport" name="search" class="workspace-action__keys" />
         </button>
         <router-link v-for="item in resourceItems" :key="item.key" class="workspace-action" :to="item.to"
           :aria-label="item.label" :title="effectiveCollapsed ? item.label : undefined"
@@ -54,11 +58,6 @@
       <div v-show="!effectiveCollapsed" id="workspace-history" class="workspace-history" />
       <footer class="workspace-footer">
         <ShellAccount in-workspace :compact="effectiveCollapsed" :is-mobile-viewport="isMobileViewport" @navigate="mobileSidebarOpen = false" />
-        <el-tooltip :disabled="isMobileViewport" :enterable="false" :trigger-keys="[]" :content="effectiveCollapsed ? '展开主菜单' : '收起主菜单'" placement="right">
-          <button class="collapse-button" type="button" :aria-label="effectiveCollapsed ? '展开主菜单' : '收起主菜单'" :aria-expanded="!effectiveCollapsed" aria-controls="workspace-sidebar" @click="toggleSidebar">
-            <el-icon><Fold v-if="!effectiveCollapsed" /><Expand v-else /></el-icon>
-          </button>
-        </el-tooltip>
       </footer>
     </aside>
     <section class="workspace-content">
@@ -68,6 +67,7 @@
         <router-view :key="selectedAgentId" @agent-updated="updateAgent" />
       </div>
     </section>
+    <ConversationSearch v-model="searchOpen" :agent-id="chatAgentId" @select="openSession" />
   </div>
 </template>
 
@@ -75,13 +75,17 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { ChatDotSquare, Close, Connection, DataAnalysis, EditPen, Expand, Fold, MoreFilled } from '@element-plus/icons-vue'
+import { ChatDotSquare, Close, Connection, DataAnalysis, EditPen, Expand, MoreFilled, Search } from '@element-plus/icons-vue'
 import ChatBootstrap from './ChatBootstrap.vue'
 import AgentSwitcher from './components/AgentSwitcher.vue'
+import ConversationSearch from './components/ConversationSearch.vue'
 import ProductModeSwitch from '@/components/ProductModeSwitch.vue'
 import SkillIcon from '@/components/icons/SkillIcon.vue'
 import ShellAccount from '@/components/ShellAccount.vue'
 import ShellBrand from '@/components/ShellBrand.vue'
+import ShortcutKeys from '@/components/ShortcutKeys.vue'
+import SidebarToggle from '@/components/SidebarToggle.vue'
+import { useShortcuts } from '@/composables/useShortcuts'
 import { useAgentOptions } from '@/composables/useAgentOptions'
 import { provideAgentOpenCall } from '@/composables/useAgentOpenCall'
 import { useAppStore } from '@/stores/app'
@@ -97,8 +101,10 @@ const mobileSidebarOpen = ref(false)
 const effectiveCollapsed = computed(() => !isMobileViewport.value && appStore.collapsed)
 const menuButton = ref(null)
 const closeButton = ref(null)
+// The chat page fills these in, so the shell can act on it from any workspace page.
 const newSession = shallowRef(null)
-provide('workspaceSidebar', { enabled: ref(true), mobileSidebarOpen, newSession })
+const selectSession = shallowRef(null)
+provide('workspaceSidebar', { enabled: ref(true), mobileSidebarOpen, newSession, selectSession })
 
 const openMobileSidebar = async () => {
   mobileSidebarOpen.value = true
@@ -207,6 +213,16 @@ const startChat = () => {
   if (newSession.value) newSession.value()
   else router.push({ path: '/workspace/chat', query: selectedAgentId.value ? { agent: selectedAgentId.value } : {} })
 }
+const searchOpen = ref(false)
+const chatAgentId = computed(() => selectedAgentId.value || assistantId.value)
+const openSearch = () => {
+  mobileSidebarOpen.value = false
+  if (!authStore.isAuthenticated) router.push('/login')
+  else if (chatAgentId.value) searchOpen.value = true
+  else ElMessage.info('工作台还在准备，稍后再搜索')
+}
+const openSession = session => selectSession.value?.(session)
+useShortcuts({ search: openSearch, newChat: startChat, toggleSidebar: () => toggleSidebar() })
 const navigateResource = () => {
   if (resourceMenuOpen.value && !isMobileViewport.value) resourceButton.value?.focus()
   resourceMenuOpen.value = false
@@ -262,7 +278,7 @@ const focusActiveResource = () => {
   min-width: 0;
   min-height: 0;
   box-sizing: border-box;
-  overflow: auto;
+  overflow: hidden auto;
   scrollbar-width: thin;
   background: var(--workspace-panel-bg);
   border-right: 1px solid #efefef;
@@ -294,20 +310,18 @@ const focusActiveResource = () => {
 .workspace-action.is-active, .workspace-action[aria-current="page"] { color: var(--workspace-strong); background: var(--workspace-active-bg); font-weight: 500; }
 .workspace-heading { display: flex; align-items: center; min-width: 0; }
 .workspace-resources { display: grid; gap: 3px; flex-shrink: 0; margin: 4px 16px 0; }
-.workspace-history { flex: 1; min-height: 110px; margin: 18px 0 0; overflow: hidden; }
+.workspace-action__keys { margin-left: auto; opacity: 0; transition: opacity .15s; }
+.workspace-action:is(:hover, :focus-visible) .workspace-action__keys { opacity: 1; }
+.workspace-history { flex: 1; min-height: 110px; margin: 14px 0 0; overflow: hidden; }
 .workspace-footer { display: flex; align-items: center; flex-shrink: 0; min-height: 58px; margin-top: auto; padding-right: 8px; border-top: 1px solid #e9e9e9; box-sizing: border-box; }
 .workspace-footer :deep(.account-row) { flex: 1; }
-.collapse-button { width: 28px; height: 28px; display: grid; flex: 0 0 28px; place-items: center; border: 0; border-radius: 5px; color: #777b81; background: transparent; cursor: pointer; }
-.collapse-button:hover { color: #202329; background: #e4e4e1; }
-.collapse-button:focus-visible { outline: 2px solid #858585; outline-offset: -2px; }
 .workspace-sidebar.compact { flex-basis: 58px; }
-.workspace-sidebar.compact .workspace-brand { flex: 0 0 auto; justify-content: center; padding: 0; border-bottom: 1px solid #e9e9e9; }
+.workspace-sidebar.compact .workspace-brand { justify-content: center; padding: 0; }
 .workspace-sidebar.compact .workspace-resources { width: 42px; gap: 2px; margin: 10px auto 0; padding-top: 0; }
 .workspace-sidebar.compact .workspace-action { height: 38px; min-height: 38px; justify-content: center; padding: 0; }
 .workspace-sidebar.compact .workspace-action > span { display: none; }
-.workspace-sidebar.compact .workspace-footer { flex-direction: column-reverse; padding: 4px 0 0; }
+.workspace-sidebar.compact .workspace-footer { padding: 0; }
 .workspace-sidebar.compact .workspace-footer :deep(.account-row) { width: 100%; flex: 0 0 58px; }
-.workspace-sidebar.compact .collapse-button { width: 38px; height: 38px; }
 .workspace-resource-menu { display: grid; gap: 2px; }
 .workspace-resource-link { display: flex; align-items: center; gap: 10px; min-height: 32px; padding: 0 10px; border-radius: 7px; color: #000; font-size: 14px; text-decoration: none; }
 .workspace-resource-link:hover { background: #f0f0f0; }

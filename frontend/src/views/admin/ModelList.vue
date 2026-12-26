@@ -446,7 +446,7 @@ const handleDelete = async (row) => {
     ElMessage.success('删除成功')
     await fetchModels()
   } catch (error) {
-    if (error !== 'cancel') {
+    if (error !== 'cancel' && error !== 'close') {
       showError(error, '删除失败')
     }
   }
@@ -549,7 +549,7 @@ const handleDeletePlatform = async row => {
     ElMessage.success('删除成功')
     await fetchPlatformModels()
   } catch (error) {
-    if (error !== 'cancel') showError(error, '删除平台模型失败')
+    if (error !== 'cancel' && error !== 'close') showError(error, '删除平台模型失败')
   }
 }
 

@@ -31,7 +31,7 @@
             <strong :title="m.name">{{ m.name }}</strong>
             <span v-if="m.via_gateway && !m.policy.enabled" class="tag paused-tag">已暂停</span>
           </div>
-          <span class="meta">{{ m.provider || '未知来源' }} · {{ m.endpoint_host || '无' }}</span>
+          <span class="meta">{{ m.provider || '未知来源' }}<template v-if="isAdmin"> · {{ m.endpoint_host || '无' }}</template></span>
           <span class="route" :class="{ via: m.via_gateway }">{{ m.via_gateway ? '经网关转发' : '直连上游' }}</span>
         </div>
         <div role="cell"><Sparkline :values="m.sparkline" /></div>
@@ -41,7 +41,11 @@
         <span role="cell" class="num">{{ ms(m.stats.ttft_p95_ms) }}</span>
         <span role="cell" class="num">{{ tps(m.stats.decode_tps) }}</span>
         <div role="cell" class="policy">
-          <template v-if="m.via_gateway">
+          <template v-if="m.via_gateway && !isAdmin">
+            <span class="policy-state" :class="{ off: !m.policy.enabled }"><i />{{ m.policy.enabled ? '接收流量' : '已暂停' }}</span>
+            <span class="rpm-hint">{{ m.policy.rpm_limit ? `每分钟最多 ${m.policy.rpm_limit} 次，超过返回 429` : '不限制每分钟请求数' }}</span>
+          </template>
+          <template v-else-if="m.via_gateway">
             <label class="policy-switch">
               <el-switch :model-value="drafts[m.id].enabled" :loading="saving[m.id]" size="small"
                 :aria-label="`${m.name} 接收流量`" @change="value => toggle(m, value)" />
@@ -58,7 +62,7 @@
           <span v-else class="direct-note">该模型不走 Anthropic 协议网关，策略对它不生效</span>
         </div>
       </div>
-      <p v-if="!loading && !items.length" class="empty">还没有模型。到「自定义模型」或「默认助手设置」添加平台模型后会出现在这里。</p>
+      <p v-if="!loading && !items.length" class="empty">还没有模型。{{ isAdmin ? '到「自定义模型」或「默认助手设置」添加平台模型后会出现在这里。' : '管理员添加平台模型后会出现在这里。' }}</p>
     </div>
   </div>
 </template>
@@ -71,6 +75,7 @@ import { count, ms, percent, tps, WINDOW_OPTIONS } from '@/utils/infra-format'
 import Sparkline from './components/Sparkline.vue'
 
 const state = inject('infraState')
+const isAdmin = inject('infraIsAdmin')
 const items = ref([])
 const drafts = reactive({})
 const saving = reactive({})
@@ -166,6 +171,10 @@ onMounted(load)
 .tag { flex-shrink: 0; padding: 1px 7px; border-radius: 4px; font-size: 11px; }
 .paused-tag { background: #fdf0dc; color: var(--infra-warn); }
 .policy { display: flex; flex-direction: column; gap: 6px; }
+.policy-state { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; }
+.policy-state i { width: 7px; height: 7px; border-radius: 50%; background: var(--infra-ok); }
+.policy-state.off { color: var(--infra-warn); }
+.policy-state.off i { background: var(--infra-warn); }
 .policy-switch { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
 .rpm { display: flex; align-items: center; gap: 8px; }
 .rpm :deep(.el-input-number) { width: 112px; }

@@ -33,6 +33,7 @@
             :sessions-has-more="sessionsHasMore"
             @new-session="handleSidebarNewSession"
             @select-session="handleSidebarSelectSession"
+            @rename-session="handleRenameSession"
             @delete-session="handleDeleteSession"
             @load-more-sessions="handleLoadMoreSessions"
           />
@@ -63,6 +64,13 @@
         active="chat"
         :show-tabs="false"
       >
+        <template v-if="workbenchChat && currentSession" #title>
+          <SessionMenu placement="bottom-start" @rename="handleRenameSession(currentSessionId)" @delete="handleDeleteSession(currentSessionId)">
+            <button type="button" class="chat-title-button" :title="currentSession.title" :aria-label="`${currentSession.title || '新对话'}，更多操作`">
+              <span>{{ currentSession.title || '新对话' }}</span><el-icon><ArrowDown /></el-icon>
+            </button>
+          </SessionMenu>
+        </template>
         <template #actions>
           <el-tooltip
             v-if="(personalChat || workbenchChat) && credit"
@@ -292,7 +300,7 @@
 import { ref, watch, computed, inject, onMounted, onBeforeUnmount, nextTick, toRaw } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Coin, Folder, FolderOpened, Close, Connection, CopyDocument, Lock, Menu, Plus, Share } from '@element-plus/icons-vue'
+import { ArrowDown, Coin, Folder, FolderOpened, Close, Connection, CopyDocument, Lock, Menu, Plus, Share } from '@element-plus/icons-vue'
 import api, { refreshAccessToken, getAccessTokenForRequest } from '@/api/request'
 import { enterpriseApi } from '@/api/enterprise'
 import { extractToolResultHtml, mergeToolBlocks } from '@/utils/agent-chat-blocks'
@@ -310,6 +318,7 @@ import { renderMarkdown } from '@/utils/markdown'
 import { assetsApi } from '@/api/assets'
 import ChatSidebar from './components/ChatSidebar.vue'
 import ChatMain from './components/ChatMain.vue'
+import SessionMenu from './components/SessionMenu.vue'
 import WorkspaceTree from './components/WorkspaceTree.vue'
 import AgentWorkspaceHeader from './components/AgentWorkspaceHeader.vue'
 import AgentWorkspaceNav from './components/AgentWorkspaceNav.vue'
@@ -1753,6 +1762,44 @@ const handleSidebarSelectSession = async (sessionId) => {
   await handleSelectSession(sessionId)
 }
 
+// Search can return conversations that the sidebar has not paged in yet.
+const handleOpenFoundSession = (session) => {
+  if (!sessions.value.some(item => sameSessionId(item.id, session.id))) {
+    sessions.value = [...sessions.value, session]
+  }
+  return handleSidebarSelectSession(session.id)
+}
+
+const handleRenameSession = async (sessionId) => {
+  const session = sessions.value.find(item => sameSessionId(item.id, sessionId))
+  let title
+  try {
+    ({ value: title } = await ElMessageBox.prompt('', '重命名对话', {
+      inputValue: session?.title || '',
+      inputPlaceholder: '给对话起个好找的名字',
+      confirmButtonText: '保存',
+      cancelButtonText: '取消',
+      inputValidator: value => {
+        if (!value?.trim()) return '名称不能为空'
+        return value.length <= 200 || '名称最多 200 个字'
+      },
+    }))
+  } catch {
+    return
+  }
+  try {
+    const saved = await api.patch(`/agents/${agentId}/sessions/${sessionId}`, { title })
+    sessions.value = sessions.value.map(item => (
+      sameSessionId(item.id, sessionId) ? { ...item, title: saved.title } : item
+    ))
+    if (sameSessionId(currentSessionMetadata.value?.id, sessionId)) {
+      currentSessionMetadata.value = { ...currentSessionMetadata.value, title: saved.title }
+    }
+  } catch {
+    ElMessage.error('重命名失败，请稍后重试')
+  }
+}
+
 const handleDeleteSession = async (sessionId) => {
   const session = sessions.value.find(item => sameSessionId(item.id, sessionId))
   if (isChannelSession(session)) {
@@ -1760,14 +1807,24 @@ const handleDeleteSession = async (sessionId) => {
     return
   }
   try {
-    await ElMessageBox.confirm('确定删除此会话？', '提示', { type: 'warning' })
+    await ElMessageBox.confirm(`“${session?.title || '新对话'}”会从列表中移除，已分享的链接也会失效。`, '删除这个对话？', {
+      type: 'warning',
+      confirmButtonText: '删除',
+      cancelButtonText: '取消',
+      confirmButtonClass: 'el-button--danger',
+    })
+  } catch {
+    return
+  }
+  try {
     await api.delete(`/agents/${agentId}/sessions/${sessionId}`)
     sessionDrafts.delete(String(sessionId))
     persistSessionDrafts()
     if (currentSessionId.value === sessionId) handleNewSession()
+    ElMessage.success('对话已删除')
     fetchSessions()
-  } catch (e) {
-    if (e !== 'cancel') ElMessage.error('删除失败')
+  } catch {
+    ElMessage.error('删除失败，请稍后重试')
   }
 }
 
@@ -2312,7 +2369,10 @@ if (props.embedded && embeddedPrompt) {
 // ---- Init ----
 onMounted(async () => {
   window.addEventListener('aihub:credit-account-updated', handleCreditAccountUpdated)
-  if (workspaceSidebar && isValidId) workspaceSidebar.newSession.value = handleSidebarNewSession
+  if (workspaceSidebar && isValidId) {
+    workspaceSidebar.newSession.value = handleSidebarNewSession
+    if (workspaceSidebar.selectSession) workspaceSidebar.selectSession.value = handleOpenFoundSession
+  }
   if (!isValidId) return  // 路由 id 非法（如 new/null/undefined），不发请求避免 422
   if (!credit.value) fetchCredits()
   fetchRuntimes()
@@ -2339,7 +2399,10 @@ onBeforeUnmount(() => {
   window.clearTimeout(sessionStatusTimer)
   Object.values(filePreviewUrls.value).forEach(url => URL.revokeObjectURL(url))
   window.removeEventListener('aihub:credit-account-updated', handleCreditAccountUpdated)
-  if (workspaceSidebar) workspaceSidebar.newSession.value = null
+  if (workspaceSidebar) {
+    workspaceSidebar.newSession.value = null
+    if (workspaceSidebar.selectSession) workspaceSidebar.selectSession.value = null
+  }
   window.clearTimeout(draftSaveTimer)
   if (currentSessionId.value !== null && !currentSessionReadOnly.value) {
     saveSessionDraft(currentSessionId.value, inputText.value)
@@ -2517,6 +2580,11 @@ onBeforeUnmount(() => {
   background: #fff;
 }
 
+.chat-title-button { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 34px; padding: 0 10px; border: 0; border-radius: 8px; color: #202329; background: transparent; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.chat-title-button > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-title-button > .el-icon { flex-shrink: 0; color: #8b9098; font-size: 12px; }
+.chat-title-button:hover { background: #f3f4f6; }
+.chat-title-button:focus-visible { outline: 2px solid #858585; outline-offset: -2px; }
 .header-tool-wrap {
   position: relative;
   display: inline-flex;

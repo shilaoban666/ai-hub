@@ -17,15 +17,13 @@
       <el-menu-item index="/admin/models"><el-icon><Box /></el-icon><template #title>模型管理</template></el-menu-item>
       <el-menu-item index="/admin/knowledge"><el-icon><Collection /></el-icon><template #title>知识库</template></el-menu-item>
     </el-menu>
-    <template v-if="authStore.user?.is_superuser === true">
-      <span class="nav-label">AI Infra</span>
-      <el-menu :default-active="activeMenu" :collapse="collapsed" :collapse-transition="false" router @select="$emit('navigate')">
-        <el-menu-item index="/admin/infra/overview"><el-icon><Odometer /></el-icon><template #title>运行总览</template></el-menu-item>
-        <el-menu-item index="/admin/infra/gateway"><el-icon><Guide /></el-icon><template #title>模型网关</template></el-menu-item>
-        <el-menu-item index="/admin/infra/traces"><el-icon><DataLine /></el-icon><template #title>调用追踪</template></el-menu-item>
-        <el-menu-item index="/admin/infra/health"><el-icon><FirstAidKit /></el-icon><template #title>健康与安全</template></el-menu-item>
-      </el-menu>
-    </template>
+    <span class="nav-label">AI Infra</span>
+    <el-menu :default-active="activeMenu" :collapse="collapsed" :collapse-transition="false" router @select="$emit('navigate')">
+      <el-menu-item index="/admin/infra/overview"><el-icon><Odometer /></el-icon><template #title>运行总览</template></el-menu-item>
+      <el-menu-item index="/admin/infra/gateway"><el-icon><Guide /></el-icon><template #title>模型网关</template></el-menu-item>
+      <el-menu-item index="/admin/infra/traces"><el-icon><DataLine /></el-icon><template #title>调用追踪</template></el-menu-item>
+      <el-menu-item index="/admin/infra/health"><el-icon><FirstAidKit /></el-icon><template #title>健康与安全</template></el-menu-item>
+    </el-menu>
     <span class="nav-label">用量与反馈</span>
     <el-menu :default-active="activeMenu" :default-openeds="defaultOpeneds" :collapse="collapsed" :collapse-transition="false" router @select="$emit('navigate')">
       <el-menu-item index="/admin/dashboard/personal/credit-usage">

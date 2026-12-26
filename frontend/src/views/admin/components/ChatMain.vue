@@ -425,7 +425,7 @@
         :references="inlineChips"
         :noun-names="nounNames"
         :noun-suggestions-disabled="referenceMenuVisible"
-        :rows="isEmptyConversation || veryNarrowInputArea ? 3 : 4"
+        :rows="isEmptyConversation ? 3 : 1"
         :placeholder="streaming ? '回复生成中，你可以先输入下一条问题…' : composerPlaceholder"
         :disabled="historyLoading || !!runtimeNotice"
         @keydown.enter.exact="handleComposerEnter"

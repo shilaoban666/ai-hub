@@ -586,6 +586,10 @@ class AgentSessionCreate(BaseModel):
     title: Optional[str] = Field(default=None, max_length=200)
 
 
+class AgentSessionUpdate(BaseModel):
+    title: str = Field(max_length=200)
+
+
 class AgentSessionResponse(BaseModel):
     id: int
     agent_id: int

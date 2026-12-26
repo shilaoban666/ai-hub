@@ -74,6 +74,9 @@ class _DB:
     def commit(self):
         self.commits += 1
 
+    def refresh(self, _instance, attribute_names=None):
+        """The fake holds the row itself, so it is always current."""
+
 
 class _Memory:
     order = []
@@ -295,6 +298,30 @@ def test_execute_agent_turn_loads_history_before_current_message():
     assert db.run.output_tokens == 2
     assert db.run.total_tokens == 3
     assert json.loads(db.run.usage_detail) == result.usage
+
+
+def test_generated_title_does_not_replace_a_name_the_user_chose():
+    """A rename made while the first reply is still running must survive."""
+    _Memory.order = []
+    session = _session()
+
+    async def rename_while_generating(_model, _user_input):
+        session.title = "我自己起的名字"
+        return "Current request"
+
+    with (
+        _execution_dependencies(),
+        patch.object(agent_service, "generate_session_title", new=rename_while_generating),
+        patch.object(agent_service, "AgentMemory", _Memory),
+        patch.object(agent_service, "get_workspace_provider", return_value=_Sandbox()),
+        patch.object(agent_service, "build_mcp_json", return_value=({}, [])),
+        patch.object(agent_service, "get_runtime", return_value=_Runtime()),
+    ):
+        asyncio.run(agent_service.execute_agent_turn(
+            agent=_agent(), user_input="current", session_id=11, user_id=7,
+            db=_DB(session, _model()), interactive_permissions=False,
+        ))
+    assert session.title == "我自己起的名字"
 
 
 def test_workbench_executes_unbound_custom_model_with_saved_credentials(kind="personal_default"):

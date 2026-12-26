@@ -79,10 +79,111 @@ def _trace(**kw):
     return models.ModelGatewayTrace(**base)
 
 
-def test_non_superuser_is_rejected(env):
-    env["user"]["value"] = CurrentUser(user_id=2, is_superuser=False)
-    assert env["client"].get("/api/infra/overview").status_code == 403
-    assert env["client"].put("/api/infra/models/1/policy", json={"enabled": False}).status_code == 403
+READABLE_BY_EVERYONE = {
+    ("GET", "/api/infra/overview"), ("GET", "/api/infra/models"), ("GET", "/api/infra/traces"),
+    ("GET", "/api/infra/runs/{run_id}"), ("GET", "/api/infra/health"), ("GET", "/api/infra/guardrails"),
+}
+
+
+def _as_member(env, user_id=2):
+    env["user"]["value"] = CurrentUser(user_id=user_id, is_superuser=False)
+
+
+def test_members_can_only_use_the_read_only_routes(env):
+    """A route added later is admin-only until someone lists it above on purpose."""
+    _as_member(env)
+    seen = set()
+    for route in infra_routes.router.routes:
+        for method in route.methods - {"HEAD"}:
+            seen.add((method, route.path))
+            path = route.path.replace("{run_id}", "missing").replace("{model_id}", "1")
+            body = {"enabled": False} if method == "PUT" else None
+            status = env["client"].request(method, path, json=body).status_code
+            expected = {200, 404} if (method, route.path) in READABLE_BY_EVERYONE else {403}
+            assert status in expected, (method, route.path, status)
+    assert READABLE_BY_EVERYONE <= seen
+    assert env["db"].query(models.InfraModelPolicy).count() == 0
+
+
+def test_anonymous_visitors_see_nothing(env):
+    from fastapi import HTTPException
+
+    def reject():
+        raise HTTPException(status_code=401)
+
+    env["client"].app.dependency_overrides[get_current_active_user] = reject
+    for _, path in READABLE_BY_EVERYONE:
+        assert env["client"].get(path.replace("{run_id}", "x")).status_code == 401
+
+
+def test_members_see_their_own_calls_and_demo_traffic_only(env):
+    db = env["db"]
+    for run_id, user_id in (("mine", 2), ("theirs", 7)):
+        db.add(models.AgentRun(id=run_id, agent_id=3, session_id=1, user_id=user_id, status="failed",
+                               started_at=_now() - timedelta(minutes=9), error_message=f"secret of {user_id}"))
+        db.add(_trace(run_id=run_id))
+    db.add(_trace(run_id=None))
+    db.add(_trace(run_id="orphan"))
+    db.add(_trace(run_id="syn1", origin="synthetic"))
+    db.commit()
+
+    _as_member(env)
+    client = env["client"]
+    listing = client.get("/api/infra/traces").json()
+    assert {i["run_id"] for i in listing["items"]} == {"mine", "syn1"} and listing["total"] == 2
+    assert client.get("/api/infra/traces", params={"run_id": "theirs"}).json()["total"] == 0
+    assert client.get("/api/infra/traces", params={"slow_only": True}).json()["total"] == 2
+    assert client.get("/api/infra/runs/mine").json()["run"]["error_message"] == "secret of 2"
+    assert client.get("/api/infra/runs/syn1").status_code == 200
+    theirs, missing = client.get("/api/infra/runs/theirs"), client.get("/api/infra/runs/nope")
+    assert theirs.status_code == missing.status_code == client.get("/api/infra/runs/orphan").status_code == 404
+    assert theirs.json() == missing.json()
+    # Platform totals are shared: they carry no names.
+    assert client.get("/api/infra/overview").json()["summary"]["requests"] == 5
+
+    env["user"]["value"] = CurrentUser(user_id=1, is_superuser=True)
+    assert client.get("/api/infra/traces").json()["total"] == 5
+
+
+def test_members_do_not_see_other_peoples_models_or_upstream_details(env):
+    db = env["db"]
+    db.add(models.AIModel(id=3, user_id=7, scope="user", name="alice-private", provider="x",
+                          api_protocol="anthropic-messages", api_proxy_url="https://alice.example.com"))
+    db.add(models.AIModel(id=4, user_id=2, scope="user", name="my-own", provider="x",
+                          api_protocol="anthropic-messages", api_proxy_url="https://mine.example.com"))
+    db.add(models.InfraModelPolicy(model_id=1, enabled=True, rpm_limit=30, note="供应商合同 A-17"))
+    db.add_all([_trace(model_id=3, model_name="alice-private"), _trace()])
+    db.commit()
+
+    _as_member(env)
+    client = env["client"]
+    listing = client.get("/api/infra/models")
+    assert {m["name"] for m in listing.json()["items"]} == {"claude-sonnet", "qwen-local", "my-own"}
+    first = next(m for m in listing.json()["items"] if m["id"] == 1)
+    assert first["policy"]["rpm_limit"] == 30
+    for text in ("example.com", "api.anthropic.com", "127.0.0.1", "A-17"):
+        assert text not in listing.text
+    assert "alice-private" not in client.get("/api/infra/overview").text
+
+
+def test_members_get_no_deployment_details(env, monkeypatch):
+    monkeypatch.setattr(infra_routes.settings, "redis_host", "10.1.2.3")
+    monkeypatch.setattr(infra_routes.settings, "jwt_secret_key", "change-this-to-a-strong-random-secret")
+    monkeypatch.setattr(infra_routes.settings, "mcp_allowed_hosts", "erp.corp.internal")
+    monkeypatch.setattr(infra_routes.settings, "cors_origins", "https://portal.corp.internal")
+    client = env["client"]
+    admin = client.get("/api/infra/guardrails").json()
+
+    _as_member(env)
+    health, guard = client.get("/api/infra/health"), client.get("/api/infra/guardrails")
+    assert health.json()["preflight"] is None and guard.json()["score"] is None
+    assert all(set(a) == {"level", "title", "detail"} and a["detail"] is None for a in health.json()["alerts"])
+    for text in ("10.1.2.3", "corp.internal", "REDIS_HOST", "仍为", "默认值"):
+        assert text not in health.text + guard.text
+    items = [i for g in guard.json()["groups"] for i in g["items"]]
+    assert all(set(i) == {"key", "name", "detail"} for i in items)
+    # Every check has a public description, so none silently disappears.
+    assert {i["key"] for i in items} == {i["key"] for g in admin["groups"] for i in g["items"]}
 
 
 def test_overview_percentiles_and_previous_window(env):

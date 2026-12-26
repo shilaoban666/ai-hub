@@ -37,11 +37,15 @@
         <button v-if="!inWorkspace" class="account-menu-item" type="button" @click="goTo('/workspace/chat')">
           <el-icon><Monitor /></el-icon><span>AI 工作台</span>
         </button>
+        <button v-if="!isMobileViewport" class="account-menu-item" type="button" @click="openShortcuts">
+          <el-icon><Operation /></el-icon><span>键盘快捷键</span><ShortcutKeys name="help" class="account-menu-item__keys" />
+        </button>
         <button class="account-menu-item account-menu-item--danger" type="button" @click="handleLogout">
           <el-icon><SwitchButton /></el-icon><span>退出登录</span>
         </button>
       </div>
     </el-popover>
+    <ShortcutsDialog v-model="shortcutsOpen" />
   </div>
   <div v-else class="account-row" :class="{ compact }">
     <button class="account-trigger" type="button" aria-label="登录账号" @click="goTo('/login')">
@@ -54,17 +58,26 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { Coin, Monitor, SwitchButton, TrendCharts } from '@element-plus/icons-vue'
+import { Coin, Monitor, Operation, SwitchButton, TrendCharts } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useAuthStore } from '@/stores/auth'
 import { enterpriseApi } from '@/api/enterprise'
 import { creditDisplayName, formatCreditPoints } from '@/utils/credit-points'
+import { useShortcuts } from '@/composables/useShortcuts'
+import ShortcutKeys from './ShortcutKeys.vue'
+import ShortcutsDialog from './ShortcutsDialog.vue'
 
 defineProps({ compact: Boolean, isMobileViewport: Boolean, inWorkspace: Boolean })
 const emit = defineEmits(['navigate'])
 const router = useRouter()
 const authStore = useAuthStore()
 const accountMenuOpen = ref(false)
+const shortcutsOpen = ref(false)
+const openShortcuts = () => {
+  accountMenuOpen.value = false
+  shortcutsOpen.value = true
+}
+useShortcuts({ help: openShortcuts })
 const credit = ref(null)
 const creditClaiming = ref(false)
 const headerDisplayName = computed(() => authStore.user?.first_name?.trim() || authStore.user?.username || '用户')
@@ -146,6 +159,7 @@ const handleLogout = async () => {
 .account-claimed-status { flex: 0 0 auto; color: #777d85; font-size: 11px; white-space: nowrap; }
 .account-menu-item { width: 100%; height: 36px; display: flex; align-items: center; gap: 9px; padding: 0 10px; border: 0; border-radius: 5px; color: #3f444b; background: transparent; cursor: pointer; font: inherit; font-size: 13px; text-align: left; }
 .account-menu-item:hover { background: #f1f2f4; }
+.account-menu-item__keys { margin-left: auto; }
 .account-menu-item--danger { color: #c33f3f; }
 .account-row.compact .account-copy { display: none; }
 .account-row.compact { justify-content: center; padding: 0 8px; }

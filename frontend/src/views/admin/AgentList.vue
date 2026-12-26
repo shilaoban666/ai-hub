@@ -14,10 +14,7 @@
             <el-icon><Search /></el-icon>
           </template>
         </el-input>
-        <el-button type="primary" @click="handleCreate">
-          <el-icon><Plus /></el-icon>
-          新建智能体
-        </el-button>
+        <el-button type="primary" @click="handleCreate"><el-icon class="el-icon--left"><Plus /></el-icon>新建智能体</el-button>
         <!-- 暂时隐藏自定义 Agent 共享入口。 -->
         <el-button v-if="false" plain @click="openSharedAgents">共享 Agent</el-button>
       </div>

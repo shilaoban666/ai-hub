@@ -17,10 +17,7 @@
       <el-icon v-if="!retrying"><Refresh /></el-icon>
       {{ retrying ? '正在重连' : '立即重试' }}
     </el-button>
-    <el-button v-else class="retry-button" size="small" plain @click="reload">
-      <el-icon><Refresh /></el-icon>
-      重新加载
-    </el-button>
+    <el-button v-else class="retry-button" size="small" plain @click="reload"><el-icon class="el-icon--left"><Refresh /></el-icon>重新加载</el-button>
   </aside>
 </template>
 
