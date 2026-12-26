@@ -13,6 +13,11 @@
       </router-link>
     </section>
 
+    <p v-if="data && !data.summary.requests && state.window !== '7d'" class="quiet" role="status">
+      {{ windowText }}内没有模型调用。
+      <button type="button" @click="state.window = '7d'">看最近 7 天</button>
+    </p>
+
     <dl v-loading="loading" class="kpis">
       <div v-for="k in kpis" :key="k.label" class="kpi">
         <dt>{{ k.label }}</dt>
@@ -40,9 +45,9 @@
         <div class="panel-head">
           <div>
             <h3>模型流量</h3>
-            <p>按请求量排序，点击查看该模型的调用。</p>
+            <p>按请求量排序，点击查看该模型的调用{{ isAdmin ? '' : '（只含你自己的和模拟流量）' }}。</p>
           </div>
-          <router-link class="text-link" :to="{ path: '/admin/infra/gateway', query: route.query }">管理策略</router-link>
+          <router-link class="text-link" :to="{ path: '/admin/infra/gateway', query: route.query }">{{ isAdmin ? '管理策略' : '查看网关策略' }}</router-link>
         </div>
         <ol v-if="data?.models?.length" class="model-list">
           <li v-for="m in data.models" :key="m.model_id ?? m.name">
@@ -95,7 +100,7 @@
               <h3>主要错误</h3>
               <p>按出现次数排序。</p>
             </div>
-            <router-link v-if="data?.errors?.length" class="text-link" :to="{ path: '/admin/infra/traces', query: { ...route.query, status: 'error' } }">查看失败调用</router-link>
+            <router-link v-if="data?.errors?.length" class="text-link" :to="{ path: '/admin/infra/traces', query: { ...route.query, status: 'error' } }">{{ isAdmin ? '查看失败调用' : '查看我的失败调用' }}</router-link>
           </div>
           <ul v-if="data?.errors?.length" class="errors">
             <li v-for="e in data.errors" :key="e.code">
@@ -162,6 +167,7 @@ const SOURCE_TEXT = { web: '工作台', open_api: '开放接口', dingtalk: '钉
 
 const route = useRoute()
 const state = inject('infraState')
+const isAdmin = inject('infraIsAdmin')
 const data = ref(null)
 const health = ref(null)
 const uxMetrics = ref(null)
@@ -219,7 +225,7 @@ async function load() {
     const [overview, healthBody, uxBody] = await Promise.all([
       infraApi.overview({ window: state.window, include_synthetic: state.includeSynthetic }),
       infraApi.health().catch(() => null),
-      infraApi.uxMetrics({ days: 7 }).catch(() => null),
+      isAdmin.value ? infraApi.uxMetrics({ days: 7 }).catch(() => null) : null,
     ])
     data.value = overview
     health.value = healthBody
@@ -241,6 +247,10 @@ onBeforeUnmount(() => clearInterval(timer))
 
 <style scoped>
 .block-gap { margin-bottom: 16px; }
+.quiet { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 18px; padding: 12px 16px; border-radius: 10px; color: var(--infra-muted); background: var(--infra-sunk); font-size: 13px; }
+.quiet button { padding: 0; border: 0; color: var(--infra-info); background: none; font: inherit; font-weight: 500; cursor: pointer; }
+.quiet button:hover { text-decoration: underline; }
+.quiet button:focus-visible { outline: 2px solid var(--infra-info); outline-offset: 2px; border-radius: 3px; }
 .pulse { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 26px; }
 .pulse-item { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px 6px 10px; border: 1px solid var(--infra-line); border-radius: 999px; background: var(--infra-surface); color: var(--infra-ink); font-size: 13px; text-decoration: none; }
 .pulse-item:hover { border-color: #cfd3d9; }

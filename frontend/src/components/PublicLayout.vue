@@ -21,7 +21,7 @@
         </nav>
 
         <div class="header-actions">
-          <router-link v-if="authStore.user?.is_superuser === true" to="/admin/infra/overview" class="workspace-link infra-link">
+          <router-link v-if="authStore.isAuthenticated" to="/admin/infra/overview" class="workspace-link infra-link">
             AI Infra
           </router-link>
           <router-link :to="workspaceLink" class="workspace-link">

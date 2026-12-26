@@ -161,7 +161,7 @@ npm run dev
 
 ### 5. 查看 AI Infra 控制面
 
-用管理员登录后，左侧菜单「AI Infra」进入，或直接打开 <http://localhost:15173/admin/infra/overview>。
+登录后切到「管理后台」，从左侧菜单「AI Infra」进入，或直接打开 <http://localhost:15173/admin/infra/overview>。普通用户是只读视图，管理员可以改策略并看到全部明细。
 
 图表数据来自经过模型网关的真实调用。还没有流量时，可以先生成一份演示流量（写入的行带 `origin=synthetic` 标记，页面上可一键隐藏，也可随时清除）：
 
@@ -184,7 +184,8 @@ AI Hub 的 Agent 在沙箱里运行，沙箱只拿到一次性的 Run 凭证，�
 | **调用追踪** | 按状态 / 模型 / 来源 / 运行 ID / 慢调用筛选；点开任一调用看整个运行的调用瀑布图（等待首字、生成输出、工具执行空隙） | `model_gateway_traces` |
 | **健康与安全** | 数据库、Redis、模型网关、沙箱、调度的实时探测与告警（含租约过期的卡死运行）；按当前部署配置逐项检查的安全基线 | 实时探测 + `Settings` |
 
-- 所有 `/api/infra/*` 接口只对超级管理员开放。
+- 登录用户可以只读访问总览、模型网关、调用追踪和健康与安全。范围由后端裁剪：普通用户只能看到自己的调用和模拟流量，看不到别人的私有模型、上游地址、部署细节和安全检查结果。
+- 修改网关策略、启动自检、初始化清单、体验指标和演示数据接口只对超级管理员开放。
 - 遥测写入是尽力而为的：写失败只记日志，不影响模型调用和计费。
 - 新增表 `model_gateway_traces`、`infra_model_policies` 在后端启动时自动创建；需要提前建表的部署执行 `backend/migrations/064_ai_infra_observability.sql`。
 - 测试：`cd backend && pytest test_infra_routes.py`（使用内存 SQLite，不会连接配置的 MySQL）。

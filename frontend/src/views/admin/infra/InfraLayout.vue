@@ -4,6 +4,7 @@
       <div class="infra-title">
         <h2>AI Infra</h2>
         <p>模型网关、Agent 运行时与安全基线的实时状态。数据来自网关逐次记录的调用，策略在网关侧生效。</p>
+        <p v-if="!isAdmin" class="read-only"><el-icon><View /></el-icon>只读视图，修改策略和处理告警由管理员操作</p>
       </div>
       <div v-if="windowed" class="infra-controls">
         <el-segmented v-model="state.window" :options="WINDOW_OPTIONS" size="default" aria-label="时间范围" />
@@ -35,9 +36,12 @@
 <script setup>
 import { computed, provide, reactive, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { DataLine, FirstAidKit, Guide, Odometer, Refresh } from '@element-plus/icons-vue'
+import { DataLine, FirstAidKit, Guide, Odometer, Refresh, View } from '@element-plus/icons-vue'
+import { useAuthStore } from '@/stores/auth'
 import { WINDOW_OPTIONS } from '@/utils/infra-format'
 
+const isAdmin = computed(() => useAuthStore().user?.is_superuser === true)
+provide('infraIsAdmin', isAdmin)
 const route = useRoute()
 const router = useRouter()
 const tabs = [
@@ -86,9 +90,11 @@ watch(carriedQuery, query => {
 .infra-head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 16px 24px; }
 .infra-title h2 { margin: 0; font-size: 24px; line-height: 1.4; font-weight: 650; letter-spacing: 0; }
 .infra-title p { max-width: 62ch; margin: 6px 0 0; color: var(--infra-muted); font-size: 13px; line-height: 1.6; }
+.infra-title .read-only { display: flex; align-items: center; gap: 6px; color: var(--infra-faint); }
 .infra-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
 .synthetic-toggle { display: inline-flex; align-items: center; gap: 6px; color: var(--infra-muted); font-size: 13px; cursor: pointer; user-select: none; }
-.infra-tabs { display: flex; gap: 4px; margin: 22px 0 26px; border-bottom: 1px solid var(--infra-line); overflow-x: auto; }
+.infra-tabs { display: flex; gap: 4px; margin: 22px 0 26px; box-shadow: inset 0 -1px var(--infra-line); overflow: auto hidden; scrollbar-width: none; }
+.infra-tabs::-webkit-scrollbar { display: none; }
 .infra-tab {
   position: relative; display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
   padding: 10px 12px 12px; color: var(--infra-muted); font-size: 14px; text-decoration: none; border-radius: 6px 6px 0 0;
@@ -96,7 +102,7 @@ watch(carriedQuery, query => {
 .infra-tab:hover { color: var(--infra-ink); background: #f1f2f4; }
 .infra-tab:focus-visible { outline: 2px solid var(--infra-series); outline-offset: -2px; }
 .infra-tab.active { color: var(--infra-ink); font-weight: 600; }
-.infra-tab.active::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--infra-ink); }
+.infra-tab.active::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 0; height: 2px; border-radius: 2px; background: var(--infra-ink); }
 @media (max-width: 760px) {
   .infra-controls { width: 100%; }
   .infra-controls :deep(.el-segmented) { max-width: 100%; }

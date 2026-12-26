@@ -1,5 +1,6 @@
 <template>
   <div class="traces">
+    <p v-if="!isAdmin" class="scope-note">这里有你自己的真实调用和模拟流量。其他人的调用记录只有管理员能看到。</p>
     <div class="filters">
       <el-select v-model="filters.status" placeholder="全部状态" clearable class="w-status" aria-label="状态" @change="search">
         <el-option v-for="(label, value) in STATUS_TEXT" :key="value" :label="label" :value="value" />
@@ -113,6 +114,7 @@ const SOURCE_TEXT = { web: '工作台', open_api: '开放接口', dingtalk: '钉
 
 const route = useRoute()
 const state = inject('infraState')
+const isAdmin = inject('infraIsAdmin')
 const filters = reactive({
   status: route.query.status || '',
   model: route.query.model ? Number(route.query.model) : null,
@@ -199,6 +201,7 @@ onMounted(async () => {
 
 <style scoped>
 .block-gap { margin-bottom: 16px; }
+.scope-note { margin: 0 0 14px; color: var(--infra-muted); font-size: 13px; }
 .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 18px; }
 .w-status { width: 130px; }
 .w-model { width: 200px; }
