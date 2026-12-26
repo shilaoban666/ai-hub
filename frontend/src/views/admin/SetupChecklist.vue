@@ -31,7 +31,7 @@
       </div>
       <el-progress :percentage="progressPercent" :status="status.all_required_done ? 'success' : undefined" :stroke-width="10" />
       <p v-if="status.all_required_done" class="ready-hint">
-        所有必选配置已完成，系统可正常对外提供服务。你可以随时从左侧导航收起或再次查看本清单。
+        必选配置都已完成，可以开始使用了。以后想调整，从左侧“开始使用”随时回来。
       </p>
     </section>
 
@@ -46,7 +46,7 @@
             <h3>{{ step.title }}</h3>
             <el-tag size="small" :type="stepTagType(step)" effect="plain">{{ stepTagText(step) }}</el-tag>
           </div>
-          <p class="step-desc">{{ step.description }}</p>
+          <p v-if="!step.done" class="step-desc">{{ step.description }}</p>
           <p v-if="step.detail" class="step-detail">{{ step.detail }}</p>
         </div>
         <div class="step-action">

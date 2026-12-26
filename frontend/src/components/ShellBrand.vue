@@ -10,7 +10,7 @@ import { useRoute } from 'vue-router'
 
 const route = useRoute()
 const inWorkspace = computed(() => route.path.startsWith('/workspace'))
-const displayName = computed(() => inWorkspace.value ? 'AI Hub 工作台' : 'AI Hub 管理后台')
+const displayName = 'AI Hub'
 // The brand returns to the start of the current area, in the same tab.
 const homePath = computed(() => inWorkspace.value ? '/workspace/chat' : '/admin')
 const homeLabel = computed(() => inWorkspace.value ? '回到工作台首页' : '回到管理后台首页')

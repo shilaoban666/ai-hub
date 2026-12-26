@@ -1484,7 +1484,12 @@ async def execute_agent_turn(
         if captured_runtime_session_id:
             memory.set_runtime_session_id(captured_runtime_session_id)
         if source != "api" and should_generate_session_title and status == "succeeded" and final_text:
-            session.title = await generate_session_title(model, user_input)
+            generated_title = await generate_session_title(model, user_input)
+            db.commit()
+            db.refresh(session, attribute_names=["title"])
+            # The user may have renamed the conversation while this reply was running.
+            if session.title == fallback_session_title(user_input):
+                session.title = generated_title
         db.commit()
         if manage_run_record:
             _finish_run_record(

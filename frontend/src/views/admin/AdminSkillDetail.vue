@@ -1339,7 +1339,7 @@ const handleFileUploadChange = async (event) => {
     }
     ElMessage.success(`已上传 ${candidates.length} 个文件`)
   } catch (error) {
-    if (error !== 'cancel') {
+    if (error !== 'cancel' && error !== 'close') {
       ElMessage.error(error?.message || '文件上传失败')
     }
   } finally {
@@ -1463,7 +1463,7 @@ const handleRemoveCollaborator = async (collaborator) => {
     }
     await fetchCollaborators()
   } catch (error) {
-    if (error !== 'cancel') {
+    if (error !== 'cancel' && error !== 'close') {
       ElMessage.error(error?.response?.data?.detail || '移除协作者失败')
     }
   }
@@ -1649,7 +1649,7 @@ const handleDeleteItem = async (item) => {
     await saveFileTree()
     ElMessage.success('删除成功')
   } catch (error) {
-    if (error !== 'cancel') {
+    if (error !== 'cancel' && error !== 'close') {
       ElMessage.error('删除失败')
     }
   }
@@ -1720,7 +1720,7 @@ const handleImport = async () => {
     selectedImportFile.value = null
     importDialogVisible.value = true
   } catch (error) {
-    if (error !== 'cancel') ElMessage.error(error?.message || '无法打开导入弹窗')
+    if (error !== 'cancel' && error !== 'close') ElMessage.error(error?.message || '无法打开导入弹窗')
   }
 }
 
@@ -1887,7 +1887,7 @@ const restoreRelease = async (release) => {
     await fetchSkillDetail()
     ElMessage.success(`已恢复到版本 ${release.version}`)
   } catch (error) {
-    if (error !== 'cancel') {
+    if (error !== 'cancel' && error !== 'close') {
       ElMessage.error(error.response?.data?.detail || '恢复失败')
     }
   } finally {
@@ -2151,7 +2151,7 @@ const handleGitUnbind = async () => {
     ElMessage.success('已解除绑定')
     gitSyncStatus.value = null
   } catch (e) {
-    if (e !== 'cancel') ElMessage.error('解除绑定失败')
+    if (e !== 'cancel' && e !== 'close') ElMessage.error('解除绑定失败')
   }
 }
 
@@ -2199,7 +2199,7 @@ const handleGitSyncCommand = async (command) => {
       )
       await doGitSync(command)
     } catch (e) {
-      if (e !== 'cancel') ElMessage.error(e.response?.data?.detail || '操作失败')
+      if (e !== 'cancel' && e !== 'close') ElMessage.error(e.response?.data?.detail || '操作失败')
     }
     return
   }

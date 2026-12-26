@@ -32,6 +32,8 @@
       </button>
     </nav>
 
+    <div v-if="$slots.title" class="workspace-title"><slot name="title" /></div>
+
     <div class="workspace-actions">
       <slot name="actions" />
     </div>
@@ -190,6 +192,8 @@ const navigate = (path) => {
   color: var(--el-text-color-placeholder);
   cursor: not-allowed;
 }
+
+.workspace-title { display: flex; flex: 1; min-width: 0; padding-left: 16px; }
 
 .workspace-actions {
   flex: 0 0 auto;

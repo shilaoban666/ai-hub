@@ -1,9 +1,8 @@
 <template>
   <!-- 左侧边栏：会话搜索与历史 -->
   <div class="chat-sidebar" :class="{ 'chat-sidebar--compact-history': compactHistory }">
-    <div class="sidebar-heading">
-      <span v-if="compactHistory">最近对话</span>
-      <span v-else>历史对话<span v-if="embedded || (integrated && sessionsTotal > 0)" title="对话总数">（{{ sessionsTotal }}）</span></span>
+    <div v-if="!compactHistory" class="sidebar-heading">
+      <span>历史对话<span v-if="embedded || (integrated && sessionsTotal > 0)" title="对话总数">（{{ sessionsTotal }}）</span></span>
       <el-button v-if="!integrated && !embedded" :icon="Plus" size="small" text @click="$emit('new-session')">
         新对话
       </el-button>
@@ -29,7 +28,7 @@
       @scroll.passive="handleSessionScroll"
     >
       <section v-for="group in groupedSessions" :key="group.key" class="session-group">
-        <h3 v-if="!compactHistory">{{ group.label }}</h3>
+        <h3>{{ group.label }}</h3>
         <div
           v-for="s in group.items"
           :key="s.id"
@@ -40,7 +39,7 @@
           <div class="session-top">
             <button v-if="compactHistory" type="button" class="session-title session-open"
               :aria-current="isSameSessionId(currentSessionId, s.id) ? 'true' : undefined"
-              :title="`${getSessionTitle(s)} · ${s.message_count ?? 0} 条消息`"
+              :title="`${getSessionTitle(s)}\n${s.message_count ?? 0} 条消息，${formatTime(s.last_message_at || s.created_at)}`"
               @click.stop="$emit('select-session', s.id)">{{ getSessionTitle(s) }}</button>
             <span v-else class="session-title">{{ getSessionTitle(s) }}</span>
             <el-icon v-if="isStreamingSession(s)" class="session-running" title="响应中">
@@ -49,19 +48,9 @@
             <el-icon v-if="isChannelSession(s)" class="session-readonly" title="只读会话">
               <Lock />
             </el-icon>
-            <div class="session-end">
-              <span v-if="compactHistory" class="session-time">
-                {{ formatCompactTime(s.last_message_at || s.created_at) }}
-              </span>
-              <el-button
-                v-if="!isChannelSession(s)"
-                class="session-delete"
-                :icon="Delete"
-                link
-                size="small"
-                aria-label="删除对话"
-                @click.stop="$emit('delete-session', s.id)"
-              />
+            <div v-if="!isChannelSession(s)" class="session-end" :class="{ 'is-open': openMenuId === s.id }" @click.stop>
+              <SessionMenu @rename="$emit('rename-session', s.id)" @delete="$emit('delete-session', s.id)"
+                @open-change="openMenuId = $event ? s.id : null" />
             </div>
           </div>
           <div v-if="!compactHistory" class="session-meta">
@@ -103,9 +92,11 @@
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import {
-  Delete, Search, Loading, Connection, Lock, Plus,
+  Search, Loading, Connection, Lock, Plus,
 } from '@element-plus/icons-vue'
-import { formatBeijingDate, getBeijingDateTimeParts, parseBackendDateTime } from '@/utils/date-time'
+import SessionMenu from './SessionMenu.vue'
+import { formatBeijingDate, parseBackendDateTime } from '@/utils/date-time'
+import { groupSessionsByDay } from '@/utils/session-groups'
 
 const props = defineProps({
   integrated: { type: Boolean, default: false },
@@ -123,10 +114,11 @@ const props = defineProps({
 })
 
 const emit = defineEmits([
-  'new-session', 'select-session', 'delete-session', 'load-more-sessions',
+  'new-session', 'select-session', 'rename-session', 'delete-session', 'load-more-sessions',
 ])
 
 const sessionSearch = ref('')
+const openMenuId = ref(null)
 const sessionList = ref(null)
 const listScrollable = ref(false)
 let listResizeObserver
@@ -162,32 +154,7 @@ const filteredSessions = computed(() => {
   )
 })
 
-const groupedSessions = computed(() => {
-  const now = new Date()
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-  const yesterday = new Date(today)
-  yesterday.setDate(today.getDate() - 1)
-  const recent = new Date(today)
-  recent.setDate(today.getDate() - 7)
-  const groups = [
-    { key: 'today', label: '今天', items: [] },
-    { key: 'yesterday', label: '昨天', items: [] },
-    { key: 'recent', label: '最近 7 天', items: [] },
-    { key: 'earlier', label: '更早', items: [] },
-  ]
-  filteredSessions.value.forEach(session => {
-    const date = parseBackendDateTime(session.last_message_at || session.created_at)
-    const group = !date || date < recent
-      ? groups[3]
-      : date < yesterday
-        ? groups[2]
-        : date < today
-          ? groups[1]
-          : groups[0]
-    group.items.push(session)
-  })
-  return groups.filter(group => group.items.length)
-})
+const groupedSessions = computed(() => groupSessionsByDay(filteredSessions.value))
 
 const isSameSessionId = (a, b) => {
   if (a === null || a === undefined || b === null || b === undefined) return false
@@ -224,15 +191,6 @@ const formatTime = (ts) => {
   if (diff < 3600000) return Math.floor(diff / 60000) + ' 分钟前'
   if (diff < 86400000) return Math.floor(diff / 3600000) + ' 小时前'
   return formatBeijingDate(d, { fallback: '' })
-}
-
-const formatCompactTime = value => {
-  const date = getBeijingDateTimeParts(value)
-  if (!date) return '无'
-  const today = getBeijingDateTimeParts(new Date())
-  if (date.year !== today.year) return `${date.year}-${date.month}-${date.day}`
-  if (date.month === today.month && date.day === today.day) return `${date.hour}:${date.minute}`
-  return `${Number(date.month)}月${Number(date.day)}日`
 }
 
 const handleSessionScroll = (event) => {
@@ -336,7 +294,8 @@ const handleSessionScroll = (event) => {
   align-items: center;
   justify-content: space-between;
 }
-.session-end { display: flex; flex-shrink: 0; align-items: center; }
+.session-end { display: flex; flex-shrink: 0; align-items: center; opacity: 0; transition: opacity 0.15s; }
+.session-item:is(:hover, :focus-within) .session-end, .session-end.is-open { opacity: 1; }
 .session-title {
   font-size: calc(13px + var(--workspace-font-size-offset, 0px));
   color: #353940;
@@ -359,15 +318,6 @@ const handleSessionScroll = (event) => {
 }
 .weixin-session .session-readonly { color: #67c23a; }
 .dingtalk-session .session-readonly { color: #1677ff; }
-.session-delete {
-  width: 22px;
-  height: 22px;
-  margin-left: 3px;
-  padding: 0;
-  opacity: 0;
-  transition: opacity 0.15s;
-}
-.session-item:hover .session-delete { opacity: 1; }
 
 @keyframes session-spin {
   from { transform: rotate(0deg); }
@@ -446,9 +396,7 @@ const handleSessionScroll = (event) => {
     transform: translateX(0);
   }
 
-  .session-delete {
-    opacity: 1;
-  }
+  .session-end { opacity: 1; }
 }
 
 .chat-sidebar.chat-sidebar--integrated {
@@ -460,12 +408,7 @@ const handleSessionScroll = (event) => {
   box-shadow: none;
 }
 
-.chat-sidebar--compact-history .sidebar-heading {
-  min-height: 28px;
-  padding: 0 28px;
-  color: var(--workspace-muted);
-  font-size: calc(11px + var(--workspace-font-size-offset, 0px));
-}
+.chat-sidebar--compact-history .session-group h3 { padding: 8px 12px 4px; color: var(--workspace-muted); font-size: calc(11px + var(--workspace-font-size-offset, 0px)); font-weight: 400; }
 .chat-sidebar--compact-history .search-box { padding: 0 0 5px; }
 .chat-sidebar--compact-history .search-box :deep(.el-input__wrapper) {
   min-height: 30px;
@@ -484,8 +427,8 @@ const handleSessionScroll = (event) => {
   padding-left: 16px;
   padding-right: max(0px, calc(16px - var(--session-scrollbar-width, 0px)));
 }
-.chat-sidebar--compact-history .session-group { margin-bottom: 0; }
-.chat-sidebar--compact-history .session-item { margin: 2px 0; padding: 0 12px; border-radius: 8px; }
+.chat-sidebar--compact-history .session-group { margin-bottom: 8px; }
+.chat-sidebar--compact-history .session-item { margin: 2px 0; padding: 0 6px 0 12px; border-radius: 8px; }
 .chat-sidebar--compact-history .session-item.active { background: var(--workspace-active-bg); }
 .chat-sidebar--compact-history .session-top { min-height: var(--workspace-row-height, 32px); gap: 8px; }
 .chat-sidebar--compact-history .session-open {
@@ -506,19 +449,19 @@ const handleSessionScroll = (event) => {
 .chat-sidebar--compact-history .session-item:is(:hover, .active) .session-open { color: var(--workspace-strong, #000); }
 .chat-sidebar--compact-history .session-item.active .session-open { font-weight: 500; }
 .chat-sidebar--compact-history .session-top > .el-icon { margin-left: 0; color: var(--workspace-muted); }
-.chat-sidebar--compact-history .session-time { color: var(--workspace-subtle, #999); font-size: calc(11px + var(--workspace-font-size-offset, 0px)); }
+/* The menu takes no room until it shows, so titles can use the full row. */
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
+  .chat-sidebar--compact-history .session-top { position: relative; }
+  .chat-sidebar--compact-history .session-item { padding-right: 12px; }
+  .chat-sidebar--compact-history .session-end { position: absolute; right: -6px; }
+  .chat-sidebar--compact-history .session-item:is(:hover, :focus-within, :has(.is-open)) .session-top { padding-right: 22px; }
+}
 .chat-sidebar--compact-history .session-empty,
 .chat-sidebar--compact-history .session-load-state { color: var(--workspace-muted); }
 .chat-sidebar--compact-history .session-skeleton-item { padding: calc((var(--workspace-row-height, 32px) - 12px) / 2) 0; }
 .chat-sidebar--compact-history .session-skeleton-meta { display: none; }
-@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
-  .chat-sidebar--compact-history .session-end { display: grid; justify-items: end; }
-  .chat-sidebar--compact-history .session-end > * { grid-area: 1 / 1; }
-  .chat-sidebar--compact-history .session-item:not(.channel-session):is(:hover, :focus-within) .session-time { visibility: hidden; }
-}
-.chat-sidebar--compact-history .session-item:focus-within .session-delete { opacity: 1; }
 @media (max-width: 900px), (hover: none), (pointer: coarse) {
   .chat-sidebar--compact-history .session-top { min-height: var(--workspace-row-height, 42px); }
-  .chat-sidebar--compact-history .session-delete { opacity: 1; }
+  .chat-sidebar--compact-history .session-end { opacity: 1; }
 }
 </style>

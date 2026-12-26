@@ -8,129 +8,49 @@
           placeholder="搜索名称、描述、分类或作者"
           clearable
           @input="handleSearch"
-          style="width: 300px; margin-right: 12px;"
+          class="header-search"
         >
           <template #prefix>
             <el-icon><Search /></el-icon>
           </template>
         </el-input>
-        <el-button type="primary" @click="handleCreate">
-          <el-icon><Plus /></el-icon>
-          新建连接器
-        </el-button>
+        <el-button type="primary" @click="handleCreate"><el-icon class="el-icon--left"><Plus /></el-icon>新建连接器</el-button>
       </div>
     </div>
 
-    <el-row :gutter="20" v-loading="loading">
-      <el-col
-        :xs="24"
-        :sm="12"
-        :md="8"
-        :lg="6"
+    <div v-if="loading || mcps.length" class="card-grid" v-loading="loading">
+      <ManageCard
         v-for="mcp in mcps"
         :key="mcp.id"
-        style="margin-bottom: 20px;"
+        :to="`/admin/mcp/${mcp.id}`"
+        :title="mcp.name"
+        :icon="Connection"
+        :cover="mcp.cover || ''"
+        :meta="[typeLabel(mcp.type), mcp.author?.trim()].filter(Boolean).join('，')"
+        :description="mcp.description?.trim()"
+        :is-public="!!mcp.is_public"
+        :deletable="true"
+        @command="handleCardCommand($event, mcp)"
       >
-        <el-card
-          class="mcp-card"
-          shadow="hover"
-          @click="handleSelect(mcp)"
-        >
-          <div class="mcp-cover" v-if="mcp.cover">
-            <img :src="mcp.cover" alt="cover" />
-            <div class="cover-overlay" @click.stop>
-              <el-button
-                type="primary"
-                :icon="Picture"
-                size="small"
-                @click="handleChangeCover(mcp)"
-              >
-                更换
-              </el-button>
-              <el-button
-                type="danger"
-                :icon="Delete"
-                size="small"
-                @click="handleDeleteCover(mcp)"
-                style="margin-left: 8px;"
-              >
-                删除
-              </el-button>
-            </div>
-          </div>
-          <div class="mcp-icon" v-else>
-            <el-icon :size="48">
-              <Connection />
-            </el-icon>
-            <div class="icon-overlay" @click.stop>
-              <el-button
-                type="primary"
-                :icon="Picture"
-                size="small"
-                @click="handleChangeCover(mcp)"
-              >
-                更换
-              </el-button>
-            </div>
-          </div>
-          <div class="mcp-info">
-            <h3>{{ mcp.name }}</h3>
-            <div class="mcp-meta">
-              <span class="meta-item">类型：{{ typeLabel(mcp.type) }}</span>
-              <span class="meta-item meta-center">作者：{{ mcp.author || '无' }}</span>
-            </div>
-            <p class="description">描述：{{ mcp.description || '无' }}</p>
-            <div class="mcp-tags">
-              <span class="tags-label">分类：</span>
-              <el-tag
-                size="small"
-                class="tag-item"
-                type="primary"
-              >
-                {{ mcp.tags || '无' }}
-              </el-tag>
-            </div>
-          </div>
+        <template #tags>
+          <el-tag v-if="mcp.tags" size="small" type="primary">{{ mcp.tags }}</el-tag>
+        </template>
+      </ManageCard>
+    </div>
 
-          <div class="mcp-actions" @click.stop>
-            <el-tooltip :content="mcp.is_public ? '公开' : '私有'" placement="top">
-              <el-button
-                :type="mcp.is_public ? 'success' : 'info'"
-                :icon="mcp.is_public ? View : Hide"
-                link
-                size="small"
-                @click="handleToggleVisibility(mcp)"
-              />
-            </el-tooltip>
-            <el-button
-              type="primary"
-              :icon="Edit"
-              link
-              size="small"
-              @click="handleEdit(mcp)"
-            />
-            <el-button
-              type="danger"
-              :icon="Delete"
-              link
-              size="small"
-              @click="handleDelete(mcp)"
-            />
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <el-empty v-if="!loading && mcps.length === 0" description="还没有连接器：接入外部 API 或工具服务后，智能体即可查询实时数据与执行操作">
+    <ResourceEmptyState v-else-if="searchKeyword.trim()" :icon="Search" :title="`没有找到“${searchKeyword.trim()}”`" description="换个词试试，或者清空搜索查看全部。">
+      <el-button @click="clearSearch">清空搜索</el-button>
+    </ResourceEmptyState>
+    <ResourceEmptyState v-else :icon="Connection" title="还没有连接器" description="接入外部 API 或工具服务后，智能体就能查询实时数据、执行操作。">
       <el-button type="primary" @click="handleCreate">新建连接器</el-button>
-    </el-empty>
+    </ResourceEmptyState>
 
-    <div class="pagination-container" v-if="!loading && mcps.length > 0">
+    <div class="pagination-container" v-if="total > pageSize">
       <el-pagination
         v-model:current-page="currentPage"
         :page-size="pageSize"
         :total="total"
-        layout="total, prev, pager, next, jumper"
+        layout="total, prev, pager, next"
         @current-change="handlePageChange"
       />
     </div>
@@ -138,7 +58,7 @@
     <!-- 创建对话框 -->
     <el-dialog
       v-model="createDialogVisible"
-      title="新建 MCP 服务"
+      title="新建连接器"
       width="640px"
       :close-on-click-modal="false"
     >
@@ -261,8 +181,10 @@ import { useRouter } from 'vue-router'
 import { mcpsApi } from '@/api/mcps'
 import { useAuthStore } from '@/stores/auth'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Edit, Delete, Search, Picture, View, Hide, Connection, Plus, InfoFilled } from '@element-plus/icons-vue'
+import { Delete, Search, Connection, Plus, InfoFilled } from '@element-plus/icons-vue'
 import { showError } from '@/utils/error'
+import ManageCard from './components/ManageCard.vue'
+import ResourceEmptyState from '@/components/ResourceEmptyState.vue'
 import McpCategorySelect from './components/McpCategorySelect.vue'
 
 const router = useRouter()
@@ -371,16 +293,6 @@ const handleSearch = () => {
   }, 500)
 }
 
-const handleSelect = (mcp) => {
-  if (mcp?.id) {
-    router.push(`/admin/mcp/${mcp.id}`)
-  }
-}
-
-const handleEdit = (mcp) => {
-  router.push(`/admin/mcp/${mcp.id}`)
-}
-
 const handleDelete = async (mcp) => {
   try {
     await ElMessageBox.confirm(
@@ -396,10 +308,26 @@ const handleDelete = async (mcp) => {
     ElMessage.success('删除成功')
     await fetchMcps()
   } catch (error) {
-    if (error !== 'cancel') {
+    if (error !== 'cancel' && error !== 'close') {
       ElMessage.error('删除失败')
     }
   }
+}
+
+const clearSearch = () => {
+  searchKeyword.value = ''
+  currentPage.value = 1
+  fetchMcps()
+}
+
+const handleCardCommand = (command, mcp) => {
+  const actions = {
+    visibility: handleToggleVisibility,
+    cover: handleChangeCover,
+    'remove-cover': handleDeleteCover,
+    delete: handleDelete,
+  }
+  actions[command]?.(mcp)
 }
 
 const handleToggleVisibility = async (mcp) => {
@@ -565,7 +493,7 @@ const handleDeleteCover = async (mcp) => {
     ElMessage.success('封面删除成功')
     await fetchMcps()
   } catch (error) {
-    if (error !== 'cancel') {
+    if (error !== 'cancel' && error !== 'close') {
       ElMessage.error('封面删除失败')
     }
   }
@@ -586,182 +514,39 @@ onMounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 14px 20px;
   margin-bottom: 24px;
 }
 
 .header-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
 }
+
+.header-actions .el-button + .el-button { margin-left: 0; }
+.header-search { width: 280px; }
 
 .header h2 {
   margin: 0;
   font-size: 24px;
-  color: #333;
+  color: #202329;
+  font-weight: 600;
 }
 
-.mcp-card {
-  cursor: pointer;
-  transition: all 0.3s;
-  height: 100%;
-  position: relative;
-}
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 16px; min-height: 120px; }
 
-.mcp-card:hover {
-  transform: translateY(-4px);
-}
-
-.mcp-card:hover .mcp-actions {
-  opacity: 1;
-}
-
-.mcp-cover {
-  position: relative;
-  width: calc(100% + 40px);
-  height: 150px;
-  overflow: hidden;
-  margin: -20px -20px 10px -20px;
-}
-
-.mcp-cover img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center center;
-  display: block;
-}
-
-.cover-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.6);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-
-.mcp-cover:hover .cover-overlay {
-  opacity: 1;
-}
-
-.mcp-actions {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  display: flex;
-  gap: 1px;
-  z-index: 10;
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-
-.mcp-actions .el-button + .el-button {
-  margin-left: 5px;
-}
-
-.mcp-actions .el-button {
-  padding: 2px;
-  min-width: auto;
-}
-
-.mcp-icon {
-  position: relative;
-  width: calc(100% + 40px);
-  height: 150px;
-  overflow: hidden;
-  margin: -20px -20px 10px -20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #409eff;
-}
-
-.icon-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.05);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-
-.mcp-icon:hover .icon-overlay {
-  opacity: 1;
-}
-
-.mcp-info {
-  text-align: center;
-}
-
-.mcp-info h3 {
-  margin: 10px 0;
-  font-size: 18px;
-  color: #333;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.mcp-meta {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 10px;
-  flex-wrap: wrap;
-  font-size: 13px;
-  color: #606266;
-}
-
-.meta-item {
-  display: inline-block;
-}
-
-.meta-center {
-  flex: 1;
-  text-align: center;
-}
-
-.mcp-info .description {
-  margin-top: 10px;
-  color: #666;
-  font-size: 13px;
-  line-height: 1.5;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  text-align: left;
-}
-
-.mcp-tags {
-  margin-top: 10px;
-  display: flex;
-  gap: 4px;
-  flex-wrap: wrap;
-}
-
-.tags-label {
-  font-size: 13px;
-  color: #606266;
-}
-
-.tag-item {
-  margin: 0;
+@media (max-width: 760px) {
+  .header-actions { width: 100%; }
+  .header-search { flex: 1 1 100%; width: 100%; }
+  .header-actions .el-button { flex: 1; }
 }
 
 .pagination-container {
   display: flex;
   justify-content: center;
-  margin-top: 4px;
+  margin-top: 24px;
   padding: 0;
 }
 

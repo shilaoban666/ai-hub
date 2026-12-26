@@ -86,6 +86,7 @@ from schemas import (
     AgentListResponse,
     AgentResponse,
     AgentSessionCreate,
+    AgentSessionUpdate,
     AgentSessionListResponse,
     AgentSessionMessagesResponse,
     AgentSessionResponse,
@@ -1374,6 +1375,7 @@ def list_sessions(
     agent_id: int,
     skip: int = Query(default=0, ge=0),
     limit: int = Query(default=20, ge=1, le=100),
+    q: Optional[str] = Query(default=None, max_length=100, description="按标题搜索"),
     db: Session = Depends(get_db),
     current_user: CurrentUser = Depends(get_current_active_user),
 ):
@@ -1384,6 +1386,10 @@ def list_sessions(
         AgentSession.is_deleted == False,
         AgentSession.source != "api",
     )
+    keyword = q.strip() if isinstance(q, str) else ""
+    if keyword:
+        # autoescape keeps "%" and "_" literal instead of acting as wildcards.
+        query = query.filter(AgentSession.title.icontains(keyword, autoescape=True))
     total = query.count()
     sort_time = func.coalesce(
         AgentSession.last_message_at,
@@ -1446,6 +1452,26 @@ def create_session(
         title=data.title or f"与 {agent.name} 的新对话",
     )
     db.add(session)
+    db.commit()
+    db.refresh(session)
+    return session
+
+
+@router.patch("/{agent_id}/sessions/{session_id}", response_model=AgentSessionResponse)
+def rename_session(
+    agent_id: int,
+    session_id: int,
+    data: AgentSessionUpdate,
+    db: Session = Depends(get_db),
+    current_user: CurrentUser = Depends(get_current_active_user),
+):
+    session = _get_owned_session_or_404(db, agent_id, session_id, current_user.user_id)
+    if session.source == "api":
+        raise HTTPException(status_code=409, detail="开放调用会话只读")
+    title = " ".join(data.title.split())
+    if not title:
+        raise HTTPException(status_code=422, detail="对话名称不能为空")
+    session.title = title
     db.commit()
     db.refresh(session)
     return session

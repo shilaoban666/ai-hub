@@ -14,10 +14,7 @@
             <el-icon><Search /></el-icon>
           </template>
         </el-input>
-        <el-button type="primary" @click="handleCreate">
-          <el-icon><Plus /></el-icon>
-          新建提示词
-        </el-button>
+        <el-button type="primary" @click="handleCreate"><el-icon class="el-icon--left"><Plus /></el-icon>新建提示词</el-button>
       </div>
     </div>
 
@@ -323,7 +320,7 @@ const handleDelete = async (row) => {
     ElMessage.success('删除成功')
     await fetchTemplates()
   } catch (error) {
-    if (error !== 'cancel') {
+    if (error !== 'cancel' && error !== 'close') {
       ElMessage.error('删除失败')
     }
   }

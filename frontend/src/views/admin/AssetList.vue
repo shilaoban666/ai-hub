@@ -3,10 +3,7 @@
     <div class="header">
       <h2>数字资产</h2>
       <div class="header-actions">
-        <el-button type="primary">
-          <el-icon><Plus /></el-icon>
-          添加资产
-        </el-button>
+        <el-button type="primary"><el-icon class="el-icon--left"><Plus /></el-icon>添加资产</el-button>
       </div>
     </div>
 

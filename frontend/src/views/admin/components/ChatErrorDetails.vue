@@ -32,6 +32,22 @@ const authStore = useAuthStore()
 const canNavigate = computed(() => authStore.user?.is_superuser === true)
 
 const diagnosis = computed(() => {
+  // Exact codes first: the text matching below cannot tell the provider's balance
+  // from the user's own credits, or a bad key from a bad model name.
+  if (props.details?.code === 'model_balance_insufficient') {
+    return {
+      what: '模型供应商账户没有余额了',
+      hint: '这是平台接入的模型账户（不是你的积分）欠费，领取每日积分解决不了。请管理员到供应商后台充值，或换一个模型再试。',
+      action: { label: '前往模型管理', path: '/admin/models' },
+    }
+  }
+  if (props.details?.code === 'model_authentication_failed') {
+    return {
+      what: '模型供应商不认这个 API Key',
+      hint: '密钥可能填错、过期或被停用。请管理员在「模型管理」更新密钥并重新测试连接。',
+      action: { label: '前往模型管理', path: '/admin/models' },
+    }
+  }
   const raw = `${props.details?.code || ''} ${props.details?.detail || ''}`.toLowerCase()
   if (raw.includes('upstream_address_rejected') || raw.includes('非公网 ip') || raw.includes('fake-ip')) {
     return {

@@ -8,141 +8,52 @@
           placeholder="搜索技能名称、作者或适用角色"
           clearable
           @input="handleSearch"
-          style="width: 300px; margin-right: 12px;"
+          class="header-search"
         >
           <template #prefix>
             <el-icon><Search /></el-icon>
           </template>
         </el-input>
-        <el-button type="primary" @click="handleCreate">
-          <el-icon><Plus /></el-icon>
-          新建技能
-        </el-button>
-        <el-button @click="handleImport">
-          <el-icon><Upload /></el-icon>
-          导入技能包
-        </el-button>
+        <el-button type="primary" @click="handleCreate"><el-icon class="el-icon--left"><Plus /></el-icon>新建技能</el-button>
+        <el-button @click="handleImport"><el-icon class="el-icon--left"><Upload /></el-icon>导入技能包</el-button>
       </div>
     </div>
 
-    <el-row :gutter="20" v-loading="loading">
-      <el-col
-        :xs="24"
-        :sm="12"
-        :md="8"
-        :lg="6"
+    <div v-if="loading || skills.length" class="card-grid" v-loading="loading">
+      <ManageCard
         v-for="skill in skills"
         :key="skill.id"
-        style="margin-bottom: 20px;"
+        :to="`/admin/skills/${skill.id}`"
+        :title="skill.name"
+        :icon="SkillIcon"
+        :cover="skill.cover || skill.icon || ''"
+        :meta="[skill.version?.trim() && `v${skill.version.trim()}`, skill.author?.trim()].filter(Boolean).join('，')"
+        :description="skill.description?.trim()"
+        :is-public="!!skill.is_public"
+        :deletable="isSkillOwner(skill)"
+        @command="handleCardCommand($event, skill)"
       >
-        <el-card
-          class="skill-card"
-          shadow="hover"
-          @click="handleSelect(skill)"
-        >
-          <el-tag
-            v-if="!isSkillOwner(skill)"
-            class="collaboration-badge"
-            size="small"
-            type="primary"
-          >
-            协作技能
-          </el-tag>
-          <div class="skill-cover" v-if="skill.cover">
-            <img :src="skill.cover" alt="cover" />
-            <div class="cover-overlay" @click.stop>
-              <el-button
-                type="primary"
-                :icon="Picture"
-                size="small"
-                @click="handleChangeCover(skill)"
-              >
-                更换
-              </el-button>
-              <el-button
-                type="danger"
-                :icon="Delete"
-                size="small"
-                @click="handleDeleteCover(skill)"
-                style="margin-left: 8px;"
-              >
-                删除
-              </el-button>
-            </div>
-          </div>
-          <div class="skill-icon" v-else>
-            <el-icon :size="48" v-if="!skill.icon">
-              <SkillIcon />
-            </el-icon>
-            <img v-else :src="skill.icon" alt="icon" />
-            <div class="icon-overlay" @click.stop>
-              <el-button
-                type="primary"
-                :icon="Picture"
-                size="small"
-                @click="handleChangeCover(skill)"
-              >
-                更换
-              </el-button>
-            </div>
-          </div>
-          <div class="skill-info">
-            <h3>{{ skill.name }}</h3>
-            <div v-if="skill.version?.trim() || skill.author?.trim()" class="skill-meta">
-              <span v-if="skill.version?.trim()" class="meta-item">v{{ skill.version.trim() }}</span>
-              <span v-if="skill.author?.trim()" class="meta-item meta-center">作者：{{ skill.author.trim() }}</span>
-            </div>
-            <p class="description">{{ skill.description?.trim() || '无' }}</p>
-            <div v-if="skill.module?.trim()" class="skill-module">
-              <span>业务模块：</span><SkillMetadataTags :model-value="skill.module" />
-            </div>
-            <div v-if="skill.roles?.trim()" class="skill-roles">
-              <span>适用角色：</span><SkillMetadataTags :model-value="skill.roles" field="roles" />
-            </div>
-          </div>
+        <template #tags>
+          <el-tag v-if="!isSkillOwner(skill)" size="small" type="primary">协作技能</el-tag>
+          <SkillMetadataTags v-if="skill.module?.trim()" :model-value="skill.module" />
+        </template>
+      </ManageCard>
+    </div>
 
-          <div class="skill-actions" @click.stop>
-            <el-tooltip :content="skill.is_public ? '公开' : '私有'" placement="top">
-              <el-button
-                :type="skill.is_public ? 'success' : 'info'"
-                :icon="skill.is_public ? View : Hide"
-                link
-                size="small"
-                @click="handleToggleVisibility(skill)"
-              />
-            </el-tooltip>
-            <el-button
-              type="primary"
-              :icon="Edit"
-              link
-              size="small"
-              @click="handleEdit(skill)"
-            />
-            <el-button
-              v-if="isSkillOwner(skill)"
-              type="danger"
-              :icon="Delete"
-              link
-              size="small"
-              @click="handleDelete(skill)"
-            />
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
-
-    <el-empty v-if="!loading && (!skills || skills.length === 0)" description="还没有技能：导入一个 SKILL.md / 压缩包，或新建技能让智能体按团队 SOP 工作">
+    <ResourceEmptyState v-else-if="searchKeyword.trim()" :icon="Search" :title="`没有找到“${searchKeyword.trim()}”`" description="换个词试试，或者清空搜索查看全部。">
+      <el-button @click="clearSearch">清空搜索</el-button>
+    </ResourceEmptyState>
+    <ResourceEmptyState v-else :icon="SkillIcon" title="还没有技能" description="导入一个 SKILL.md 或压缩包，也可以新建技能，让智能体按团队的做法干活。">
       <el-button type="primary" @click="handleCreate">新建技能</el-button>
       <el-button @click="handleImport">导入技能包</el-button>
-    </el-empty>
+    </ResourceEmptyState>
 
-    <!-- 分页 -->
-    <div class="pagination-container" v-if="!loading && skills && skills.length > 0">
+    <div class="pagination-container" v-if="total > pageSize">
       <el-pagination
         v-model:current-page="currentPage"
         :page-size="pageSize"
         :total="total"
-        layout="total, prev, pager, next, jumper"
+        layout="total, prev, pager, next"
         @current-change="handlePageChange"
       />
     </div>
@@ -302,8 +213,10 @@ import { skillsApi } from '@/api/skills'
 import { gitApi } from '@/api/git'
 import { useAuthStore } from '@/stores/auth'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Edit, Delete, UploadFilled, Search, Picture, View, Hide, Connection } from '@element-plus/icons-vue'
+import { UploadFilled, Search, Connection } from '@element-plus/icons-vue'
 import { showError } from '@/utils/error'
+import ManageCard from './components/ManageCard.vue'
+import ResourceEmptyState from '@/components/ResourceEmptyState.vue'
 import JSZip from 'jszip'
 import SkillMetadataTags from '@/components/SkillMetadataTags.vue'
 import SkillIcon from '@/components/icons/SkillIcon.vue'
@@ -431,19 +344,6 @@ const handleSearch = () => {
   }, 500)
 }
 
-const handleSelect = (skill) => {
-  if (skill && skill.id) {
-    router.push(`/admin/skills/${skill.id}`)
-  } else {
-    console.error('Invalid skill object:', skill)
-    ElMessage.error('无法打开技能详情')
-  }
-}
-
-const handleEdit = (skill) => {
-  router.push(`/admin/skills/${skill.id}`)
-}
-
 const isSkillOwner = (skill) => {
   const currentUserId = authStore.user?.id ?? authStore.user?.user_id
   return Number(skill?.user_id) === Number(currentUserId)
@@ -465,10 +365,26 @@ const handleDelete = async (skill) => {
     ElMessage.success('删除成功')
     await fetchSkills()
   } catch (error) {
-    if (error !== 'cancel') {
+    if (error !== 'cancel' && error !== 'close') {
       ElMessage.error('删除失败')
     }
   }
+}
+
+const clearSearch = () => {
+  searchKeyword.value = ''
+  currentPage.value = 1
+  fetchSkills()
+}
+
+const handleCardCommand = (command, skill) => {
+  const actions = {
+    visibility: handleToggleVisibility,
+    cover: handleChangeCover,
+    'remove-cover': handleDeleteCover,
+    delete: handleDelete,
+  }
+  actions[command]?.(skill)
 }
 
 const handleToggleVisibility = async (skill) => {
@@ -773,7 +689,7 @@ const handleDeleteCover = async (skill) => {
     // 刷新列表以确保数据同步
     await fetchSkills()
   } catch (error) {
-    if (error !== 'cancel') {
+    if (error !== 'cancel' && error !== 'close') {
       console.error('封面删除失败:', error)
       const errorMsg = error.response?.data?.detail || error.message || '封面删除失败'
       ElMessage.error(errorMsg)
@@ -796,227 +712,34 @@ onMounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 14px 20px;
   margin-bottom: 24px;
 }
 
 .header-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
 }
+
+.header-actions .el-button + .el-button { margin-left: 0; }
+.header-search { width: 280px; }
 
 .header h2 {
   margin: 0;
   font-size: 24px;
-  color: #333;
+  color: #202329;
+  font-weight: 600;
 }
 
-.skill-card {
-  cursor: pointer;
-  transition: all 0.3s;
-  height: 100%;
-  position: relative;
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 16px; min-height: 120px; }
+
+@media (max-width: 760px) {
+  .header-actions { width: 100%; }
+  .header-search { flex: 1 1 100%; width: 100%; }
+  .header-actions .el-button { flex: 1; }
 }
-
-.skill-card:hover {
-  transform: translateY(-4px);
-}
-
-.skill-card:hover .skill-actions {
-  opacity: 1;
-}
-
-.skill-cover {
-  position: relative;
-  width: calc(100% + 40px);
-  height: 150px;
-  overflow: hidden;
-  margin: -20px -20px 10px -20px;
-
-}
-
-.skill-cover img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center center;
-  display: block;
-}
-
-.cover-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.6);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-
-.cover-overlay .el-button {
-  background: rgba(255, 255, 255, 0.9);
-  border-color: transparent;
-  color: #409eff;
-}
-
-.cover-overlay .el-button:hover {
-  background: #fff;
-}
-
-.skill-cover:hover .cover-overlay {
-  opacity: 1;
-}
-
-.skill-actions {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  display: flex;
-  gap: 1px;
-  z-index: 10;
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-
-.skill-actions .el-button + .el-button {
-  margin-left: 5px;
-}
-
-.skill-actions .el-button {
-  padding: 2px;
-  min-width: auto;
-}
-
-.collaboration-badge {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  z-index: 10;
-}
-
-.skill-icon {
-  position: relative;
-  width: calc(100% + 40px);
-  height: 150px;
-  overflow: hidden;
-  margin: -20px -20px 10px -20px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #409eff;
-}
-
-.skill-icon img {
-  width: 48px;
-  height: 48px;
-  object-fit: contain;
-}
-
-.icon-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.05);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-
-.skill-icon:hover .icon-overlay {
-  opacity: 1;
-}
-
-.skill-info {
-  text-align: center;
-}
-
-.skill-info h3 {
-  margin: 10px 0;
-  font-size: 18px;
-  color: #333;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.skill-meta {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 10px;
-  flex-wrap: wrap;
-  font-size: 13px;
-  color: #606266;
-}
-
-.meta-item {
-  display: inline-block;
-}
-
-.meta-center {
-  flex: 1;
-  text-align: center;
-}
-
-.skill-info .description {
-  margin-top: 10px;
-  color: #666;
-  font-size: 13px;
-  line-height: 1.5;
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  text-align: left;
-}
-
-.skill-stats {
-  display: flex;
-  margin-top: 10px;
-  font-size: 13px;
-  color: #606266;
-}
-
-.stat-item {
-  display: inline-block;
-}
-
-.stat-center {
-  flex: 1;
-  text-align: center;
-}
-
-.skill-module {
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid #f0f0f0;
-  font-size: 13px;
-  text-align: left;
-}
-
-.skill-module > span:not(.skill-metadata-tags) {
-  color: #606266;
-}
-
-.skill-roles {
-  margin-top: 10px;
-  font-size: 13px;
-  text-align: left;
-}
-
-.skill-roles > span:not(.skill-metadata-tags) {
-  color: #606266;
-}
-
-.skill-module, .skill-roles { display: flex; align-items: flex-start; gap: 4px; }
-.skill-module > span:first-child, .skill-roles > span:first-child { flex-shrink: 0; line-height: 20px; }
 
 .upload-demo {
   width: 100%;
@@ -1047,7 +770,7 @@ onMounted(() => {
 .pagination-container {
   display: flex;
   justify-content: center;
-  margin-top: 4px;
+  margin-top: 24px;
   padding: 0;
 }
 </style>
